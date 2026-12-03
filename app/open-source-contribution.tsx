@@ -6,6 +6,21 @@ type StoryHeading = { label: string; title: string };
 type Presentation = { eyebrow: string; title: string; lead: string; story: [StoryHeading, StoryHeading, StoryHeading, StoryHeading] };
 
 const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
+  'feature-service-request': {
+    eyebrow: 'FEAST · ONLINE FEATURE RETRIEVAL', title: '每行请求怎样算出两个实时特征',
+    lead: '同一司机有两种数据来源。在线存储提供基础转化率，当次请求给出两项加数。',
+    story: [{ label: '缺失字段', title: '只提交司机 ID 时无法完成计算' }, { label: '服务定义', title: '两项按需特征各自依赖一个输入' }, { label: '请求示例', title: '把加数和对应司机放在同一行' }, { label: '验证结果', title: '分别核对两个司机的计算结果' }],
+  },
+  'artist-style-aliases': {
+    eyebrow: 'MATPLOTLIB · ARTIST STYLES', title: '让样式简写正确覆盖图元的默认值',
+    lead: '规划器默认使用 markersize，调用方习惯写 ms。两种写法描述的是同一个标记尺寸。',
+    story: [{ label: '绘图报错', title: '两个拼写同时到达 Matplotlib' }, { label: '别名规则', title: '用目标图元的属性表解释每个键' }, { label: '覆盖次序', title: '先规范两份样式，再合并' }, { label: '图元回读', title: '在图中核对尺寸、线宽和文字' }],
+  },
+  'notebook-bootstrap-header': {
+    eyebrow: 'JUPYTERLITE · NOTEBOOK STARTUP', title: '让安装提示早于内核输出出现',
+    lead: '折叠代码后，读者仍能看到单元格第一行。这是启动过程里最早可以交代等待条件的位置。',
+    story: [{ label: '启动空窗', title: '还没有输出时，读者该等什么' }, { label: '显示时机', title: '内核就绪之前无法执行打印' }, { label: '首行注释', title: '在折叠单元格上写明等待信号' }, { label: '生成检查', title: '模板与 11 份笔记本同步' }],
+  },
   'episode-hook-overlap': {
     eyebrow: 'REINFORCEMENT LEARNING · EPISODE COLLECTION',
     title: '两个回合钩子何时会覆盖同一字段？',
@@ -15,6 +30,39 @@ const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
       { label: '判断依据', title: '找出会被覆盖的旧值' },
       { label: '合并规则', title: '先求交集，再写入数组' },
       { label: '回归验证', title: '用不同键和同名键分别运行两个钩子' },
+    ],
+  },
+  'camera-recognition-colors': {
+    eyebrow: 'CAMERA · OBJECT RECOGNITION',
+    title: '识别对象的颜色从哪里来？',
+    lead: '同一台摄像机给出对象识别结果，也提供渲染图像。控制器要读取哪一种颜色，取决于它想识别物体的标记，还是测量画面。',
+    story: [
+      { label: '使用疑问', title: '外观变了，识别色为什么没变？' },
+      { label: '数据来源', title: '场景配置与图像像素走不同接口' },
+      { label: '接口说明', title: '按配置顺序读取 RGB 三元组' },
+      { label: '读取结果', title: '两种识别色对应六个浮点分量' },
+    ],
+  },
+  'markdown-fenced-examples': {
+    eyebrow: 'DOCUMENTATION · MARKDOWN LINK VALIDATION',
+    title: '把代码围栏内的样例与正文链接分开校验',
+    lead: '手册里的位姿矩阵用了和 Markdown 链接相似的括号。校验器需要跳过示例，又要能在示例结束后立即恢复扫描正文。',
+    story: [
+      { label: '误报来源', title: '矩阵索引变成链接，示例标题变成锚点' },
+      { label: '围栏边界', title: '只在匹配的独立结束行恢复扫描' },
+      { label: '校验实现', title: '共享过滤逻辑，恢复设备链接覆盖' },
+      { label: '回归验证', title: '紧跟围栏的正文链接仍然受检' },
+    ],
+  },
+  'remote-checkpoint-retention': {
+    eyebrow: 'TRAINING · CHECKPOINT RETENTION',
+    title: '继续训练时，哪些远程检查点可以清理？',
+    lead: '续训时的输入文件和下一次保存的输出可能位于不同目录。轮换旧结果前，训练器需要先识别本次恢复使用的文件。',
+    story: [
+      { label: '故障现象', title: '保存新结果后丢失续训起点' },
+      { label: '判定依据', title: '比较协议、恢复路径与目录归属' },
+      { label: '路径处理', title: '在 fsspec 的路径表示下做包含判断' },
+      { label: '回归验证', title: '同目录和换目录续训都能保留输入' },
     ],
   },
   'classwise-label-mapping': {
@@ -33,6 +81,16 @@ const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
     eyebrow: 'VIDEO INFERENCE', title: '让模型逐帧推理，再把结果写入对应记录',
     lead: '一个两帧视频就能检查整条路径。模型应先看到第一帧，再看到第二帧，导出的帧号也应保持这个顺序。',
     story: [{ label: '示例故障', title: '第一帧就找不到 image' }, { label: '数据对应', title: '图像、检测框和帧号属于同一次迭代' }, { label: '调用修正', title: '四段示例统一传入当前帧' }, { label: '验证', title: '两帧输入对应两条导出记录' }],
+  },
+  'polars-stream-backpressure': {
+    eyebrow: 'POLARS · ARROW RECORD BATCH', title: '让写入端决定下一批 Arrow 数据何时转换',
+    lead: '大表写入的第一批数据可以先交付。后续批次的转换速度由写入端消费数据的速度决定。',
+    story: [{ label: '首批延迟', title: '首批交付前，整张表已经转换完成' }, { label: '内存来源', title: '提前收集的批次随分块数增长' }, { label: '流式读取', title: '两种运行环境各自按需读取' }, { label: '回归与测量', title: '暂停后重扫，核对批次顺序与峰值内存' }],
+  },
+  'flex32-sort-dispatch': {
+    eyebrow: 'TENSOR DTYPE · HOST SORT', title: '让 Flex32 张量在主机排序时保留元素类型',
+    lead: '读取张量切片时，排序内核的元素类型必须和输入匹配。带索引的排序还需要返回每个数值在原行的位置。',
+    story: [{ label: '故障表现', title: '读取 Flex32 切片时触发类型错误' }, { label: '类型约束', title: '浮点值与整数索引分别分派' }, { label: '分派修正', title: '为 Flex32 选择对应元素类型' }, { label: '回归验证', title: '分别核对一维数值与二维索引' }],
   },
   'cubecl-cargo-features': {
     eyebrow: 'BURN BOOK · CARGO FEATURES', title: '为 CUDA 缓存示例补上产生调优结果的开关',
@@ -109,6 +167,7 @@ type ContributionContent = {
   id: string;
   title: string;
   prHref: string;
+  integratedVia?: string;
   mergedAt?: string;
   problem: string;
   reasoning: string;
@@ -142,6 +201,9 @@ function ContributionCase({ contribution, index, showSource }: { contribution: C
     {contribution.priorRelease && <a className="case-earlier-release" href={contribution.priorRelease.href} target="_blank" rel="noopener noreferrer">
       较早预发布版 {contribution.priorRelease.label}<PiArrowUpRightBold aria-hidden="true" />
     </a>}
+    {contribution.integratedVia && <a className="case-earlier-release" href={contribution.integratedVia} target="_blank" rel="noopener noreferrer">
+      查看上游实现 · {contributionLinkLabel(contribution.integratedVia)}<PiArrowUpRightBold aria-hidden="true" />
+    </a>}
   </section>;
 }
 
@@ -150,6 +212,7 @@ export default function OpenSourceContribution({ project }: { project: OpenSourc
     id: 'latest',
     title: presentation[project.visualization].title,
     prHref: project.prHref,
+    integratedVia: project.integratedVia,
     problem: project.problem,
     reasoning: project.reasoning,
     solution: project.solution,

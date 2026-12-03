@@ -5,6 +5,11 @@ export type OpenSourceCardSummary = {
 };
 
 export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
+  'pytorch-lightning': {
+    problem: '从远程检查点恢复训练后，再保存一次就可能丢失恢复文件。旧的清理逻辑遇到远程地址会直接放行，连前一次运行目录里的文件也可能被移除。',
+    reasoning: '恢复训练的输入文件需要长期保留，输出目录却可能已经改变。只有同时核对存储协议、完整恢复路径和当前保存目录，才能分清旧训练的输入和本轮可轮换的结果。',
+    solution: '解析远程 URL 后检查路径归属，并给恢复文件单独保留例外。用内存文件系统验证同目录和换目录续训，再用本地 Path 覆盖混合路径类型。',
+  },
   tianshou: {
     problem: '回合结束时，第一个钩子只要返回数据，收集器就会报键重复。旧实现把新键减去已有键，结果字典为空时，所有新键都进入了报错分支。',
     reasoning: '判断冲突需要找出即将被覆盖的字段。只有同时出现在本次输出和累计结果中的键才会被覆盖，互异的字段可以写入同一份回合结果。',
@@ -16,9 +21,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '构造时拒绝重名，写结果字典前核对标签数与输出长度。回归用例覆盖标签过少、过多和重名，防止不完整的结果进入评测日志。',
   },
   lancedb: {
-    problem: '同步 `Table.search()` 声明支持 tuple 与 Arrow 向量，实际却只识别 list 和 NumPy；合法输入会被误送进文本/Embedding 路径，多个向量列时还缺少选择维度。',
-    reasoning: '容器只负责承载向量，不应改变查询语义。识别、`float32` 规范化与维度推断必须覆盖同一组公开支持的容器。',
-    solution: '统一五类同步向量容器，在查询边界转成 NumPy，并从 primitive 与 list-valued Arrow 中提取维度；六组回归确认两种模式均选中正确向量列。',
+    problem: 'Polars 写入会先把整个 DataFrame 转成 Arrow 批次，再交给写入端。用户即使只读第一批，其余转换结果也已占用内存。',
+    reasoning: '读取器可以逐批转换。让生产者只领先有限的批次，消费一暂停就能停止继续预取，同时保留每次从头扫描的能力。',
+    solution: '在 Tokio 中用有界通道传递批次，其他环境按需迭代。回归测试先读取一批，再重扫并检查全部 64 个分块的顺序。',
   },
   lightgbm: {
     problem: '`eval_X` / `eval_y` 路径没有复用分类器的标签编码：字符串类别直接失败，非零或非连续整数类别则会静默算错验证指标，并影响 early stopping。',
@@ -41,9 +46,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '把 Release 默认值前移到完整发行包入口，并为三个子项目增加顶层作用域判断；四种构建方式的导出文件及外部链接运行均完成验证。',
   },
   feast: {
-    problem: '`registry-dump` 直接创建文件型 Registry，把 SQLite 或 PostgreSQL registry URL 送入对象存储解析器，尚未读取元数据就报 unsupported scheme。',
-    reasoning: 'CLI 与正常特征存储必须共享同一套 registry 后端选择；具体实现应由 `FeatureStore` 根据配置决定，而不是由命令另写一套分派。',
-    solution: '改从 `feature_store.registry` 生成 JSON，并用真实 SQLite registry 写入实体后回读，锁定 SQL 与文件等后端的一致路径。',
+    problem: '快速入门用司机 ID 查询在线特征，但模板里的服务还需要两项当次请求的数据。漏掉这两项，示例会在计算转化率之前报缺少字段。',
+    reasoning: '基础转化率按司机 ID 从存储读取。两个加数来自每一行请求，提前物化特征也无法提供它们，必须在调用时与司机一一对应。',
+    solution: '为两位司机分别传入两项加数，并展示基础值和两个计算结果。在同一 SQLite 存储上对照新旧请求，逐行核对返回字段和加法结果。',
   },
   pettingzoo: {
     problem: 'Tic-Tac-Toe 原先依赖 `EzPickle` 按构造参数重建环境；复制进行中的对局会丢掉棋盘、轮到谁行动、奖励和合法动作，无法接着原局面落子。',
@@ -136,14 +141,14 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '先复制安全设置，再在独立映射中合并默认阈值，并用身份与内容断言锁定输入不变。输出拥有独立的嵌套映射，默认阈值照常生效，复用同一配置的后续请求不再继承前一次调用的副作用。',
   },
   webots: {
-    problem: '测试构建会进入 `other_api`，clean 却漏掉它；执行 `make clean` 或顶层 cleanse 后，旧控制器和 build 目录仍被下一次测试复用。',
-    reasoning: '`other_api` 已经实现 clean，父级缺失的只是一条依赖边。构建与清理应遍历同一子系统集合，而不是复制另一套删除逻辑。',
-    solution: '把 `other_api` 加入 tests clean prerequisites，并用递归 clean 的 dry run 验证下发；仓库卡片归档另外两项 Webots 技术贡献。',
+    problem: '改变仿真物体的外观后，识别接口仍可能报出相同颜色。旧手册只解释 RGB 数组结构，读者难以判断拿到的是场景中的识别标签，还是摄像机拍到的像素。',
+    reasoning: '识别结果保留物体配置的颜色和顺序，图像接口才提供像素。一个物体还可以有多种识别色，读取时要区分颜色的个数和底层浮点分量的数量。',
+    solution: '手册明确标出 recognitionColors 是数据源，每种颜色占三个分量。需要做图像取色时，可直接跳到相机图像接口，从目标像素读取颜色。',
   },
   'robotics-toolbox-python': {
-    problem: '梯形轨迹在速度恰好等于平均速度时得到 `tb=0`；旧公式继续计算 `V/tb`，把本应为匀速直线的合法边界变成 NaN 或 Infinity。',
-    reasoning: '零混合时间表示加减速段消失，而不是参数非法。整个有效时域应直接满足 `q=q0+Vt`、`qd=V`、`qdd=0`。',
-    solution: '构造阶段把零混合的加速度设为零，求值阶段显式走恒速分支；正向和反向回归锁定起点、中点与终点。',
+    problem: '用 ms=8 调整规划器的目标标记时，默认的 markersize 仍留在样式字典里。Matplotlib 收到同一属性的两种拼写，绘图直接报错。',
+    reasoning: '线条、补丁和文本各有一套样式别名。应先按目标图元识别等价的属性，再应用调用方的覆盖值，才能保留其余默认样式。',
+    solution: '分别规范两份样式后再合并。回归从图中读取实际标记尺寸、线宽和文字属性，同时验证调用方传入的样式字典保持原样。',
   },
   simbody: {
     problem: 'OBJ 解析在读取 token 后又查找字面空格，遇到 Tab、换页符等合法空白时会吞掉后续顶点。四边形可能因此被误读成不足四个顶点，纹理与法线索引也会随之错位。',
@@ -231,9 +236,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '新增特征归一化与确定性 K-means 分支，让大规模输入绕开稠密矩阵和谱分解。固定初始化保证重复运行结果一致，小规模或未知 K 场景仍保留原谱聚类能力。',
   },
   burn: {
-    problem: 'CUDA 缓存示例关闭默认 Cargo 特性后，只开启了持久化。程序可以构建，但不会执行文档所说的内核自动调优。',
-    reasoning: '缓存保存已有调优结果，autotune 负责产生结果，fusion 独立控制算子融合。三者需要各自的编译开关。',
-    solution: '在 CUDA 示例和 CubeCL 入门说明中补全特性。通过 cargo tree 核对依赖图，确认 fusion 和 autotune 都传到了后端。',
+    problem: '对 Flex32 张量执行主机回退排序时，后端会按 f32 读取数据。类型检查在比较数值前就失败，带索引的降序排序也会中断。',
+    reasoning: '排序结果包含两种数据。数值要保持输入张量的 Flex32 类型，位置要保持整数类型；共享分派需要对这两者分别作出选择。',
+    solution: '为 Flex32 分配对应的元素类型，复用原有排序算法。一维回归检查数值和类型，二维回归额外检查每行的原列索引。',
   },
   nltk: {
     problem: '`Concept` 的三个可变默认容器跨实例共享，修改一个对象会悄悄污染之后创建的概念。标签、闭包与扩展集合都会跨对象泄漏，错误状态还会随构造顺序变化。',

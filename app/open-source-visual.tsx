@@ -6,6 +6,76 @@ function Arrow() {
 }
 
 export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['visualization'] }) {
+  if (kind === 'feature-service-request') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>同一特征服务在两行请求中使用不同加数（r 为该司机的基础转化率）</caption>
+      <thead><tr><th scope="col">司机 ID</th><th scope="col">请求值</th><th scope="col">按需输出</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1004</th><td>1 和 10</td><td>r + 1、r + 10</td></tr>
+        <tr><th scope="row">1005</th><td>2 和 20</td><td>r + 2、r + 20</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'artist-style-aliases') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>两个实际绘图对象如何应用覆盖值</caption>
+      <thead><tr><th scope="col">图元</th><th scope="col">原样式</th><th scope="col">调用参数</th><th scope="col">最终属性</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">目标标记</th><td>markersize 16</td><td>ms 8</td><td>尺寸 8</td></tr>
+        <tr><th scope="row">车辆多边形</th><td>lw 2</td><td>linewidth 5</td><td>线宽 5</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'notebook-bootstrap-header') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>从打开笔记本到看到运行状态</caption>
+      <thead><tr><th scope="col">阶段</th><th scope="col">读者能看到什么</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">打开折叠单元格</th><td>首行注释提示安装需要时间，等待 “Running ...”</td></tr>
+        <tr><th scope="row">启动浏览器内核</th><td>安装函数里的 print 还不能执行</td></tr>
+        <tr><th scope="row">安装与初始化完成</th><td>单元格输出 “Running ...” 状态行</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'camera-recognition-colors') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>物体配置红、绿两种识别色时，控制器能读到什么？</caption>
+      <thead><tr><th scope="col">读取目标</th><th scope="col">来源</th><th scope="col">返回内容</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">识别色数量</th><td>物体配置</td><td>2 个三元组</td></tr>
+        <tr><th scope="row">识别色分量</th><td>按配置顺序</td><td><code>(1, 0, 0)</code><br /><code>(0, 1, 0)</code></td></tr>
+        <tr><th scope="row">画面颜色</th><td>相机图像</td><td>指定像素的颜色</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'markdown-fenced-examples') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>校验器沿文档向下扫描时，哪些内容会留下？</caption>
+      <thead><tr><th scope="col">位置</th><th scope="col">示例内容</th><th scope="col">处理</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">开头正文</th><td>指向本节的链接</td><td>检查目标</td></tr>
+        <tr><th scope="row">围栏内部</th><td>矩阵索引、样例标题</td><td>跳过整块</td></tr>
+        <tr><th scope="row">结束围栏后</th><td>指向 missing.md 的链接</td><td>检查并报告缺失</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'remote-checkpoint-retention') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>新检查点保存后，旧文件如何处理？</caption>
+      <thead><tr><th scope="col">候选文件</th><th scope="col">所处位置</th><th scope="col">结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">续训输入</th><td>当前远程目录</td><td>保留</td></tr>
+        <tr><th scope="row">旧运行文件</th><td>另一个目录</td><td>保留</td></tr>
+        <tr><th scope="row">已被替代的普通结果</th><td>当前远程目录</td><td>允许轮换</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
   if (kind === 'classwise-label-mapping') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
     <table>
       <caption>同一组三分类分数，标签怎样影响结果？</caption>
@@ -50,6 +120,29 @@ export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['vi
       <tbody>
         <tr><th scope="row">第 1 帧</th><td>帧 A</td><td>A 的检测结果<br /><code>frame_index = 0</code></td></tr>
         <tr><th scope="row">第 2 帧</th><td>帧 B</td><td>B 的检测结果<br /><code>frame_index = 1</code></td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'polars-stream-backpressure') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>同一份 1,024 分块输入，首批读取前后发生了什么？</caption>
+      <thead><tr><th scope="col">观察点</th><th scope="col">整表转换</th><th scope="col">有界通道</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">读取首批的条件</th><td>全部批次转换完毕</td><td>首批送达</td></tr>
+        <tr><th scope="row">取首批后暂停 200 ms</th><td>已转换 1,024 批</td><td>实测已转换 3 批</td></tr>
+        <tr><th scope="row">持续读到末尾</th><td>收到 1,024 批</td><td>收到 1,024 批</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'flex32-sort-dispatch') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>二维 Flex32 张量沿每行降序排序时，索引指向原列</caption>
+      <thead><tr><th scope="col">输入行</th><th scope="col">排序后的值<br />（Flex32）</th><th scope="col">原列索引<br />（整数）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1，3</th><td>3，1</td><td>1，0</td></tr>
+        <tr><th scope="row">2，−1</th><td>2，−1</td><td>0，1</td></tr>
       </tbody>
     </table>
   </div>;

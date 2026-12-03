@@ -22,6 +22,14 @@ export type RepositoryVisual = {
 };
 
 export const repositoryVisuals: Record<string, RepositoryVisual> = {
+  'pytorch-lightning': {
+    banner: {
+      image: 'https://pl-bolts-doc-images.s3.us-east-2.amazonaws.com/app-2/ptl_banner.png',
+      alt: 'PyTorch Lightning 官方项目横幅',
+      mode: 'contain',
+    },
+    tags: ['PyTorch', '分布式训练', '检查点管理'],
+  },
   tianshou: {
     banner: {
       image: 'https://raw.githubusercontent.com/thu-ml/tianshou/63173a2b5ada64bc2f14bbe4091cb0075aefde85/docs/_static/images/tianshou-logo.png',
