@@ -959,6 +959,46 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .visual-new-fix span, .visual-new-fix p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .visual-new-fix b { color: #067647; font-family: var(--font-geist-mono), monospace; font-size: 12px; text-align: right; }
 .visual-new-fix > div:nth-child(2) b { color: #b42318; }
+.visual-tangent-ray {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 76px);
+}
+.tangent-plane { position: relative; width: 100%; max-width: 540px; margin: 0 auto; padding-top: 40px; }
+.tangent-sphere {
+  width: 50%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--detail-accent);
+  background: color-mix(in srgb, var(--detail-accent) 9%, white);
+  color: var(--detail-accent);
+  font-weight: 700;
+}
+.tangent-segment {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 42px;
+  font-size: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+}
+.tangent-segment::before, .tangent-segment::after { content: ""; position: absolute; }
+.tangent-segment::before { left: 50%; bottom: -7px; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; background: var(--detail-accent); }
+.tangent-segment::after { right: 0; bottom: -5px; width: 8px; height: 8px; border: solid var(--ink); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.tangent-segment strong, .tangent-result dl div:last-child { color: var(--detail-accent); }
+.tangent-result > strong { font-size: clamp(18px, 2vw, 24px); }
+.tangent-result p { margin: 12px 0 20px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.tangent-result dl, .tangent-result dd { margin: 0; }
+.tangent-result dl div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-weight: 650; font-size: 15px; }
+@media (max-width: 760px) {
+  .visual-tangent-ray { grid-template-columns: minmax(0, 1fr); }
+}
 .visual-contract-table { min-height: 0; }
 .visual-contract-table table { width: 100%; border-collapse: collapse; table-layout: fixed; color: var(--ink); }
 .visual-contract-table caption { padding-bottom: 20px; text-align: left; font-size: 18px; font-weight: 700; }

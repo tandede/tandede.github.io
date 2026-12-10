@@ -5,6 +5,16 @@ export type OpenSourceCardSummary = {
 };
 
 export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
+  trustrag: {
+    problem: '检索出 10 篇候选后，即使重排器默认只取前 5 篇，生成模型仍会收到全部 10 篇。候选一次性送入模型，单批内存占用也随列表增长。',
+    reasoning: '分批决定每次推理的规模，k 决定最后保留的篇数。最高分可能来自最后一批，要等所有候选都拿到分数，再统一确定前 k 名。',
+    solution: '分批打分并核对分数总数，排序后按 k 截取。测试把 5 篇文档分成 3 批，验证前两名可以来自不同批次，原序打分模式仍保留全部文档。',
+  },
+  carla: {
+    problem: 'Ubuntu 22.04 上，依赖脚本装好了 CMake 3.28.3，配置阶段却仍调用系统自带的 3.22.1，因未达到最低版本 3.28.0 而中断。',
+    reasoning: '依赖脚本在子进程里调整 PATH，父脚本仍按原顺序查找命令。即使新版已经安装到磁盘，也要检查后续配置实际调用的是哪一版。',
+    solution: '在父脚本中复查版本。当前 CMake 缺失或过旧时，优先使用已安装的可执行文件。五种路径组合验证了版本切换和保留条件。',
+  },
   'pytorch-lightning': {
     problem: '从远程检查点恢复训练后，再保存一次就可能丢失恢复文件。旧的清理逻辑遇到远程地址会直接放行，连前一次运行目录里的文件也可能被移除。',
     reasoning: '恢复训练的输入文件需要长期保留，输出目录却可能已经改变。只有同时核对存储协议、完整恢复路径和当前保存目录，才能分清旧训练的输入和本轮可轮换的结果。',
@@ -101,9 +111,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '把解码与绝对化拆开，在二者之间识别 `/C:/...` 并仅移除一个前导分隔符；跨平台回归模拟 Windows 路径函数，确认编码 URI 精确还原为 `C:\\Temp\\example.md`。',
   },
   onnx: {
-    problem: '`make_graph()` 批量复制 initializer 时会先序列化每个 TensorProto；单个稠密权重超过 2 GiB，建图阶段就报错，external data 根本没有机会接管。',
-    reasoning: '超大张量本身受 external data 支持，故障来自 repeated field 的 `extend()` 复制语义。逐项 `add().CopyFrom()` 能保留消息而不生成超大中间序列化结果。',
-    solution: 'initializer 改为逐项复制，并用 mock 回归锁定不再调用 `extend()`。2 GiB + 2 byte 复现成功建图，普通张量行为保持不变。',
+    problem: '模型组合示例调用了不存在的 expand_out_dims，还把第二个模型的输入标成输出。读者在合并前就会遇到属性错误，难以确认连接方向。',
+    reasoning: '上游输出单张图像，下游接收一批图像。只要在输出最前面补一个长度为 1 的轴，就能把单张图像作为一个样本交给下游。',
+    solution: '将两种写法都改为 expand_out_dim，明确 out0 连接 in0。对照现有测试核对复制和原地扩维后的形状、输出名称与元素类型。',
   },
   'sentence-transformers': {
     problem: 'Usearch 重排直接把 signed binary 的 `int8` 存储转成 `uint8`，翻转了每个字节的最高位；非 8 倍数维度还会保留 `packbits` 的尾部填充，导致分数错乱或形状不匹配。',
@@ -166,9 +176,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '按 active、connected 与 pending 拆分键：已连接者正常边缘化，未连接且过期者直接清理状态。既允许 value 与 factor 异步到达，也避免状态长期泄漏。',
   },
   'jolt-physics': {
-    problem: 'GJK 收敛失败后仍保留被拒绝的支撑点，接触重建形成近退化单纯形，并报告数米级假穿透。原本只是轻微接触的圆柱与胶囊，会被错误解释成约 7.25 米的深度重叠。',
-    reasoning: '最后的试探点没有改善最近距离，就不属于有效单纯形；接受命中时必须回到加入它之前的几何状态。否则极端重心权重会放大一个已经被算法拒绝的顶点，并污染最终接触位置。',
-    solution: '失败返回前弹出无效支撑点，只用最后一个有效单纯形重建接触，并以圆柱—胶囊案例锁定微小误差。修复后穿透深度降到微米量级，同时保持既有 GJK 快速路径。',
+    problem: '射线与球面相切时只有一个接触点。开启背面收集后，求根函数却可能返回两个相同的根，导致碰撞系统在同一位置报告两次命中。',
+    reasoning: '中间量 q 是否为零决定后续能否安全做除法。判断两个实根是否重合，则要看判别式。一次项系数非零时，原来的检查会漏掉重根。',
+    solution: '判别式为零时直接返回一个根，同时保留除零保护。用非零重根和相切射线分别验证数学与碰撞接口，确认射线只在中点命中一次。',
   },
   pytorch3d: {
     problem: '视锥剔除把坐标轴当成顶点轴，实际检查的是一个顶点的三个坐标，而非三个顶点是否同在平面外。它会同时制造误剔除和漏剔除，使渲染结果随顶点顺序发生变化。',
@@ -236,9 +246,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '新增特征归一化与确定性 K-means 分支，让大规模输入绕开稠密矩阵和谱分解。固定初始化保证重复运行结果一致，小规模或未知 K 场景仍保留原谱聚类能力。',
   },
   burn: {
-    problem: '对 Flex32 张量执行主机回退排序时，后端会按 f32 读取数据。类型检查在比较数值前就失败，带索引的降序排序也会中断。',
-    reasoning: '排序结果包含两种数据。数值要保持输入张量的 Flex32 类型，位置要保持整数类型；共享分派需要对这两者分别作出选择。',
-    solution: '为 Flex32 分配对应的元素类型，复用原有排序算法。一维回归检查数值和类型，二维回归额外检查每行的原列索引。',
+    problem: '张量近似比较失败时，诊断只展开前五处差异。如果误差最大的元素排在后面，输出只会提示还有几处失败，无法直接定位它。',
+    reasoning: '在相对容差下，数值较大的一对元素即使相差更多也可能通过。需要先筛出超出容差的元素，再从中找出绝对差最大的位置。',
+    solution: '扫描时保留前五条明细，另记最大绝对差和展平索引。回归中索引 6 和 7 的误差同为 4.5，摘要指向先出现的索引 6。',
   },
   nltk: {
     problem: '`Concept` 的三个可变默认容器跨实例共享，修改一个对象会悄悄污染之后创建的概念。标签、闭包与扩展集合都会跨对象泄漏，错误状态还会随构造顺序变化。',

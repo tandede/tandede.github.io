@@ -6,6 +6,46 @@ function Arrow() {
 }
 
 export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['visualization'] }) {
+  if (kind === 'tangent-ray-root') return <div className="contribution-visual visual-tangent-ray" data-visual={kind}>
+    <div className="tangent-plane" role="img" aria-label="从负四到正四的水平射线在中点与半径为二的球相切">
+      <div className="tangent-sphere"><span>半径 2</span></div>
+      <div className="tangent-segment"><span>起点</span><strong>切点 · t = 0.5</strong><span>终点</span></div>
+    </div>
+    <div className="tangent-result">
+      <strong>球面在路径中点与射线相切</strong>
+      <p>从 (−4, 2, 0) 到 (4, 2, 0)，切点为 (0, 2, 0)。</p>
+      <dl>
+        <div><dt>修复前</dt><dd>2 次 · 0.5 和 0.5</dd></div>
+        <div><dt>修复后</dt><dd>1 次 · 0.5</dd></div>
+      </dl>
+    </div>
+  </div>;
+
+  if (kind === 'compose-output-batch') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>在第 0 轴加入批次维度，让下游接收 1 张图像</caption>
+      <colgroup><col style={{ width: '30%' }} /><col style={{ width: '20%' }} /><col /></colgroup>
+      <thead><tr><th scope="col">连接步骤</th><th scope="col">端口</th><th scope="col">张量形状</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">上游输出</th><td>out0</td><td>200×200×3</td></tr>
+        <tr><th scope="row">插入新轴</th><td>out0</td><td>1×200×200×3</td></tr>
+        <tr><th scope="row">下游输入</th><td>in0</td><td>N×200×200×3<br />本次 N = 1</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'bge-batched-top-k') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>回归用例用字符数模拟得分。每批最多 2 篇，最终取前 2 篇。</caption>
+      <thead><tr><th scope="col">批次</th><th scope="col">输入文档</th><th scope="col">得分</th><th scope="col">入选结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">第 1 批</th><td>a、aaaa</td><td>1、4</td><td>第 2 名<br />aaaa</td></tr>
+        <tr><th scope="row">第 2 批</th><td>aa、aaa</td><td>2、3</td><td>未入选</td></tr>
+        <tr><th scope="row">第 3 批</th><td>aaaaa</td><td>5</td><td>第 1 名<br />aaaaa</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
   if (kind === 'feature-service-request') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
     <table>
       <caption>同一特征服务在两行请求中使用不同加数（r 为该司机的基础转化率）</caption>
@@ -60,6 +100,20 @@ export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['vi
         <tr><th scope="row">开头正文</th><td>指向本节的链接</td><td>检查目标</td></tr>
         <tr><th scope="row">围栏内部</th><td>矩阵索引、样例标题</td><td>跳过整块</td></tr>
         <tr><th scope="row">结束围栏后</th><td>指向 missing.md 的链接</td><td>检查并报告缺失</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'setup-cmake-selection') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>最低要求为 3.28.0 时，父脚本最终会调用哪个版本？</caption>
+      <thead><tr><th scope="col">父进程原版本</th><th scope="col">安装的 3.28.3</th><th scope="col">配置时使用</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">3.22.1</th><td>可执行</td><td>3.28.3</td></tr>
+        <tr><th scope="row">找不到命令</th><td>可执行</td><td>3.28.3</td></tr>
+        <tr><th scope="row">3.28.0</th><td>可执行</td><td>3.28.0</td></tr>
+        <tr><th scope="row">3.30.1</th><td>可执行</td><td>3.30.1</td></tr>
+        <tr><th scope="row">3.22.1</th><td>缺失</td><td>3.22.1，仍低于要求</td></tr>
       </tbody>
     </table>
   </div>;
@@ -132,6 +186,55 @@ export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['vi
         <tr><th scope="row">读取首批的条件</th><td>全部批次转换完毕</td><td>首批送达</td></tr>
         <tr><th scope="row">取首批后暂停 200 ms</th><td>已转换 1,024 批</td><td>实测已转换 3 批</td></tr>
         <tr><th scope="row">持续读到末尾</th><td>收到 1,024 批</td><td>收到 1,024 批</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'largest-approx-mismatch') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>相对容差 1% 时，为什么绝对差 4.5 入选，5 却没有？</caption>
+      <thead><tr><th scope="col">展平索引</th><th scope="col">绝对差</th><th scope="col">诊断结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0</th><td>5</td><td>1000 与 995 通过比较</td></tr>
+        <tr><th scope="row">1 至 5</th><td>0.5、1、2、3、4</td><td>列出五条明细</td></tr>
+        <tr><th scope="row">6</th><td>4.5</td><td>首个最大差值</td></tr>
+        <tr><th scope="row">7</th><td>4.5</td><td>并列，仍选 6</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'enum-checkpoint-paths') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>同一个线性层，三种保存与加载组合</caption>
+      <thead><tr><th scope="col">保存对象</th><th scope="col">加载目标</th><th scope="col">参数匹配</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Head::Small</th><td>Head::Small</td><td>读取 Small.weight</td></tr>
+        <tr><th scope="row">Linear</th><td>Linear</td><td>读取 weight</td></tr>
+        <tr><th scope="row">Head::Small</th><td>Linear</td><td>缺少 weight</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'mask-broadcast-check') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>mask_where 在同一轴上比较三个长度</caption>
+      <thead><tr><th scope="col">输入</th><th scope="col">掩码</th><th scope="col">替换值</th><th scope="col">结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>3</td><td>3</td><td>扩展到 3</td></tr>
+        <tr><th scope="row">1</th><td>3</td><td>2</td><td>3 和 2 冲突</td></tr>
+        <tr><th scope="row">2</th><td>3</td><td>1</td><td>2 和 3 冲突</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
+  if (kind === 'rank-one-transpose') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>不同阶数的张量转置后，哪些轴会交换？</caption>
+      <thead><tr><th scope="col">输入形状</th><th scope="col">交换的轴</th><th scope="col">输出形状</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">[2]</th><td>无</td><td>[2]</td></tr>
+        <tr><th scope="row">[2, 3]</th><td>第 1、2 轴</td><td>[3, 2]</td></tr>
+        <tr><th scope="row">[1, 2, 3, 4]</th><td>第 3、4 轴</td><td>[1, 2, 4, 3]</td></tr>
       </tbody>
     </table>
   </div>;

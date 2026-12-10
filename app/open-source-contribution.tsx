@@ -6,6 +6,39 @@ type StoryHeading = { label: string; title: string };
 type Presentation = { eyebrow: string; title: string; lead: string; story: [StoryHeading, StoryHeading, StoryHeading, StoryHeading] };
 
 const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
+  'bge-batched-top-k': {
+    eyebrow: 'BGE · CROSS-ENCODER',
+    title: '跨批次找出得分最高的文档',
+    lead: '将候选拆成小批次可以控制每次推理的内存开销。最终排名仍要比较所有候选的得分。',
+    story: [
+      { label: '返回数量', title: '指定前 5 篇却拿到全部 10 篇' },
+      { label: '排序范围', title: '最后一批也可能有最高分' },
+      { label: '分批推理', title: '先对齐文档与分数，再截取前 k 名' },
+      { label: '离线回归', title: '用固定分数验证跨批排名' },
+    ],
+  },
+  'compose-output-batch': {
+    eyebrow: 'ONNX · MODEL COMPOSITION',
+    title: '给单张图像补上批次维度',
+    lead: '把图像处理模型与批量推理模型串联起来，需要对齐端口方向、张量形状和扩维函数的调用方式。',
+    story: [
+      { label: '调用失败', title: '示例里的函数名多了一个 s' },
+      { label: '端口方向', title: '从上游的 out0 连接到下游的 in0' },
+      { label: '示例修正', title: '同一个接口支持复制和原地修改' },
+      { label: '形状核对', title: '新增一个轴，保留名称和元素类型' },
+    ],
+  },
+  'tangent-ray-root': {
+    eyebrow: 'JOLT · RAY CAST',
+    title: '射线与球面相切，只应命中一次',
+    lead: '碰撞查询根据根的数量区分相切和穿过。即使两个输出值都正确，多报一个根也会产生重复的碰撞记录。',
+    story: [
+      { label: '重复命中', title: '同一个切点被当作入口和出口' },
+      { label: '数学判据', title: '判别式为零时两根重合' },
+      { label: '求根返回值', title: '保留两个输出位置，根数返回 1' },
+      { label: '双层回归', title: '从非零重根验证到射线命中位置' },
+    ],
+  },
   'feature-service-request': {
     eyebrow: 'FEAST · ONLINE FEATURE RETRIEVAL', title: '每行请求怎样算出两个实时特征',
     lead: '同一司机有两种数据来源。在线存储提供基础转化率，当次请求给出两项加数。',
@@ -54,6 +87,17 @@ const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
       { label: '回归验证', title: '紧跟围栏的正文链接仍然受检' },
     ],
   },
+  'setup-cmake-selection': {
+    eyebrow: 'LINUX SETUP · CMAKE RESOLUTION',
+    title: '装好了新版 CMake，配置时为何仍调用旧版？',
+    lead: '安装和配置发生在两个 Shell 进程中。决定配置能否继续的是父进程在 PATH 中最先找到的可执行文件。',
+    story: [
+      { label: '配置失败', title: '安装日志和实际调用的版本不一致' },
+      { label: '进程边界', title: '子进程的 PATH 无法传回父脚本' },
+      { label: '选择条件', title: '先确认版本，再检查安装目录' },
+      { label: '回归验证', title: '覆盖最低版本与缺失文件两条边界' },
+    ],
+  },
   'remote-checkpoint-retention': {
     eyebrow: 'TRAINING · CHECKPOINT RETENTION',
     title: '继续训练时，哪些远程检查点可以清理？',
@@ -86,6 +130,26 @@ const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
     eyebrow: 'POLARS · ARROW RECORD BATCH', title: '让写入端决定下一批 Arrow 数据何时转换',
     lead: '大表写入的第一批数据可以先交付。后续批次的转换速度由写入端消费数据的速度决定。',
     story: [{ label: '首批延迟', title: '首批交付前，整张表已经转换完成' }, { label: '内存来源', title: '提前收集的批次随分块数增长' }, { label: '流式读取', title: '两种运行环境各自按需读取' }, { label: '回归与测量', title: '暂停后重扫，核对批次顺序与峰值内存' }],
+  },
+  'largest-approx-mismatch': {
+    eyebrow: 'TENSOR COMPARISON · DIAGNOSTICS', title: '找出超出容差的最大绝对差',
+    lead: '只列出前五处差异可以控制日志长度。再补一行最大绝对差和展平索引，就能直接找到列表之外最值得排查的元素。',
+    story: [{ label: '诊断盲区', title: '前五条明细可能遗漏最大偏差' }, { label: '筛选条件', title: '先按容差判断，再比较绝对差' }, { label: '单次扫描', title: '保留首个最大值，区分溢出与无穷大' }, { label: '精度回归', title: '并列时指向索引 6，明细保留比较精度' }],
+  },
+  'enum-checkpoint-paths': {
+    eyebrow: 'BURN BOOK · CHECKPOINTS', title: '从参数路径判断检查点应加载到哪一层模块',
+    lead: '同一份权重可以有不同的名字。保存枚举外层时，变体名也会写入参数路径，加载时需要匹配这段前缀。',
+    story: [{ label: '加载错误', title: '文件中有权重，却找不到 weight' }, { label: '路径来源', title: '模块层级决定参数名前缀' }, { label: '手册示例', title: '区分文件回退规则与模块选择' }, { label: '本地验证', title: '交叉检查两种文件名和两层模块' }],
+  },
+  'mask-broadcast-check': {
+    eyebrow: 'TENSOR SHAPES · MASKING', title: '在后端分派前检查掩码和替换值的共同形状',
+    lead: '当输入只有一列时，三列的掩码和两列的替换值都能分别与它广播。放在同一次 mask_where 调用里，三者却找不到共同列数。',
+    story: [{ label: '后端差异', title: '不兼容的形状也可能返回数值' }, { label: '广播规则', title: '所有非 1 的长度必须一致' }, { label: '接口检查', title: '逐个冲突轴列出操作数长度' }, { label: '共享回归', title: '覆盖填充和条件替换中的三类冲突' }],
+  },
+  'rank-one-transpose': {
+    eyebrow: 'TENSOR AXES · TRANSPOSE', title: '让一维张量转置保留原形状和数值',
+    lead: '转置通常会交换最后两个轴。向量只有一个轴，直接返回原向量就能使各后端得到一致结果。',
+    story: [{ label: '边界故障', title: '同一向量在两个后端表现不同' }, { label: '张量阶数', title: '一个轴无法构成交换对' }, { label: '入口处理', title: '只将有轴可交换的张量交给后端' }, { label: '跨后端回归', title: '对照 CubeCL CPU 与 Flex 的转置结果' }],
   },
   'flex32-sort-dispatch': {
     eyebrow: 'TENSOR DTYPE · HOST SORT', title: '让 Flex32 张量在主机排序时保留元素类型',

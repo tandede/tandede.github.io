@@ -22,6 +22,12 @@ export type RepositoryVisual = {
 };
 
 export const repositoryVisuals: Record<string, RepositoryVisual> = {
+  trustrag: {
+    tags: ['RAG', 'BGE · Cross-Encoder', 'CUDA · MPS · CPU'],
+  },
+  carla: {
+    tags: ['自动驾驶仿真', 'Unreal Engine', 'Linux · CMake'],
+  },
   'pytorch-lightning': {
     banner: {
       image: 'https://pl-bolts-doc-images.s3.us-east-2.amazonaws.com/app-2/ptl_banner.png',
