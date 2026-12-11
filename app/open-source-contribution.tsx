@@ -195,6 +195,17 @@ const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
   'lrn-channel-axis': { eyebrow: 'ONNX REFERENCE EVALUATOR · TENSOR AXES', title: 'Batch 负责分组，Channel 才负责归一化', lead: 'LRN 的邻域窗口只能沿通道轴移动；batch 数与空间维数量都不应该改变要归一化哪些通道。', story: [{ label: '维度错位', title: '用 N 遍历 C，产生漏算或越界' }, { label: '算子语义', title: '每个 Batch 与空间位置独立归一化' }, { label: '实现修复', title: '通道计数与省略号统一维度处理' }, { label: '规范覆盖', title: '任意空间秩与四种 Dtype 均通过回归' }] },
   'binary-rescoring': { eyebrow: 'VECTOR SEARCH · BINARY QUANTIZATION', title: '候选越多，排序不该越差', lead: '量化重排只有在字节域和向量维度都被准确还原时才有意义；一个最高位翻转或几位 padding，就足以让更多候选带来更差的召回。', story: [{ label: '排序反转', title: 'Signed Byte 被当成原始位串解包' }, { label: '表示边界', title: '存储偏移与填充位必须分别还原' }, { label: '重排修复', title: '恢复字节域，再裁回查询维度' }, { label: '检索结果', title: '高倍重排 Recall@5 恢复到 1.00' }] },
   'nullish-zero': { eyebrow: 'JAVASCRIPT SETTINGS · VALUE SEMANTICS', title: '零是参数值，不是配置缺失', lead: '加载生成参数时，默认值只应该填补不存在的字段；合法的数值零必须穿过预设与持久化设置两条路径而不被改写。', story: [{ label: '隐式覆盖', title: '逻辑或把合法零温度替换成 1' }, { label: '语义边界', title: 'Falsy 不等于 Missing' }, { label: '运算修复', title: '用空值合并只处理 Nullish 输入' }, { label: '双路回归', title: '预设与保存设置都精确保留零值' }] },
+  'local-aba-gravity': {
+    eyebrow: 'ARTICULATED BODY ALGORITHM · LOCAL FRAMES',
+    title: '在当前关节坐标系中补回重力',
+    lead: '机器人换了姿态，同一方向的重力在各关节上的投影也随之改变。沿关节链传递这个方向，便可直接得到这次运动所需的局部加速度。',
+    story: [
+      { label: '故障表现', title: 'ddq 正确，关节线加速度仍会出错' },
+      { label: '坐标来源', title: 'LOCAL 更新了相对位姿，却读回旧世界位姿' },
+      { label: '重力递推', title: '从根节点开始，逐级转入子关节坐标系' },
+      { label: '回归验证', title: '对新建和复用的 Data 逐关节校验' },
+    ],
+  },
   'aligned-map-base': { eyebrow: 'C++ TEMPLATE DEDUCTION · EIGEN EXPRESSIONS', title: '比较矩阵，不必绑定 Map 的继承细节', lead: '对齐方式属于存储映射实现；相等比较真正需要的契约只有矩阵尺寸与元素访问，应在无歧义的表达式基类上完成推导。', story: [{ label: '编译失败', title: 'Aligned Map 存在歧义的 MapBase 路径' }, { label: '接口审计', title: '函数体从未使用 Map 专属能力' }, { label: '契约收敛', title: '改由 MatrixBase 接收两侧表达式' }, { label: '兼容验证', title: 'GCC 10 与两代 Eigen 均通过测试' }] },
   'path-rpe-pairs': { eyebrow: 'ODOMETRY EVALUATION · RPE PAIRING', title: '轨迹第一段，也属于误差统计', lead: '距离型连续 RPE 应从 pose 0 开始覆盖整条轨迹；阈值命中的 pose 是区间终点，不能同时取代最初的起点。', story: [{ label: '起点缺失', title: '首个阈值命中之前没有区间起点' }, { label: '统计后果', title: '少一个 Pair，也漏掉开头累计误差' }, { label: '边界修复', title: '固定 Pose 0，再从第二帧累计距离' }, { label: '回归验证', title: '0–4 m 路径恢复两个连续区间' }] },
   'token-axis-sampling': { eyebrow: 'VISION TRANSFORMER · TENSOR AXIS SEMANTICS', title: '采样 Token，不能改写 Batch', lead: '`sample_frac` 应缩短每个样本的序列维；层和批次只负责定位独立样本，必须在采样前后保持原位。', story: [{ label: '轴向错位', title: '序列没有缩短，Batch 却被重排' }, { label: '张量契约', title: '前导维保持，只有 Token 轴收缩' }, { label: '索引修复', title: '逐组生成索引并沿 −2 维 Gather' }, { label: '行为验证', title: '随机采样与显式 Token 子集一致' }] },

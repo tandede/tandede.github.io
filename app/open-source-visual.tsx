@@ -889,6 +889,18 @@ export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['vi
     <div className="nullish-after-stage"><small>AFTER · PRESENCE FALLBACK</small><strong>value ?? 1</strong><div><span><code>0 ?? 1</code><b>0</b></span><span><code>undefined ?? 1</code><b>1</b></span></div><em>PRESET + SAVED SETTINGS</em></div>
   </div>;
 
+  if (kind === 'local-aba-gravity') return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+    <table>
+      <caption>两个关节依次绕父坐标系的 x 轴转 +90°，重力在各自坐标系里指向哪里？</caption>
+      <thead><tr><th scope="col">坐标系</th><th scope="col">旧实现<br />新建 Data</th><th scope="col">修复后<br />逐级旋转</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">世界坐标系</th><td>−z（输入）</td><td>−z（输入）</td></tr>
+        <tr><th scope="row">第一关节</th><td>−z</td><td>−y</td></tr>
+        <tr><th scope="row">第二关节</th><td>−z</td><td>+z</td></tr>
+      </tbody>
+    </table>
+  </div>;
+
   if (kind === 'aligned-map-base') return <div className="contribution-visual visual-aligned-map">
     <div className="aligned-map-input"><small>CONCRETE EIGEN TYPE</small><strong>Map&lt;RowVector,<br />Aligned16&gt;</strong><div><span>dynamic row</span><span>16-byte aligned</span></div><p>used by MatrixStackTpl::operator==</p></div>
     <div className="aligned-map-before"><small>BEFORE · GCC 10</small><strong>MapBase&lt;D, Level&gt;</strong><div><span>inheritance path A</span><span>inheritance path B</span></div><em>AMBIGUOUS BASE</em><code>no matching function</code></div>

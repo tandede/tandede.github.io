@@ -129,15 +129,15 @@ export const repositoryVisuals: Record<string, RepositoryVisual> = {
   },
   pinocchio: {
     banner: {
-      image: 'https://raw.githubusercontent.com/stack-of-tasks/pinocchio/devel/doc/images/pinocchio-logo-large.png',
+      image: 'https://raw.githubusercontent.com/stack-of-tasks/pinocchio/22ce162784f39a0072eb20dd78b810a7ce7bcb7a/doc/images/pinocchio-logo-large.png',
       alt: 'Pinocchio 官方标识与高性能刚体动力学定位',
       mode: 'contain',
     },
     showcase: {
-      image: 'https://raw.githubusercontent.com/stack-of-tasks/pinocchio/devel/doc/images/pinocchio-performances.png',
+      image: 'https://raw.githubusercontent.com/stack-of-tasks/pinocchio/22ce162784f39a0072eb20dd78b810a7ce7bcb7a/doc/images/pinocchio-performances.png',
       alt: 'Pinocchio README 展示的多种机器人动力学计算性能对比',
       title: '不同机器人模型的动力学计算耗时',
-      caption: '横轴对应从四足到人形机器人的不同模型，纵轴比较多种动力学算法的平均执行时间。Pinocchio 依赖高度模板化的 Eigen 表达式在同一实现中兼顾模型规模、标量类型和速度；本次兼容性修复保证这套性能抽象在 GCC 10 下仍能正确实例化与比较对齐映射。',
+      caption: '横轴依次是逆动力学、质量矩阵和正向动力学，每种颜色对应下方的一种机器人模型。纵轴以对数刻度表示平均耗时，单位为微秒。ABA 属于最右侧的正向动力学，用关节位置、速度和力矩求出加速度。',
       mode: 'contain',
     },
     tags: ['Rigid Body Dynamics', 'C++ · Python · ROS', 'Eigen · Analytical Derivatives'],

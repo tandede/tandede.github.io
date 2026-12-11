@@ -126,9 +126,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '两条加载路径统一改用 `value ?? 1`，并用回归测试分别加载零温度的保存设置与预设，确认二者都精确保留 `0`。',
   },
   pinocchio: {
-    problem: 'GCC 10 无法把对齐的 `Eigen::Map<RowVector, Aligned16>` 无歧义地推导为 `MapBase` 形参，导致 `MatrixStackTpl` 的相等比较在模板匹配阶段编译失败。',
-    reasoning: '比较逻辑只需要矩阵表达式的尺寸和元素访问能力，与 Map 的对齐、存储映射和访问级别无关；把接口绑定到 `MapBase` 反而泄漏了不必要的继承细节。',
-    solution: '将比较 helper 收敛到 `MatrixBase` 表达式接口，移除两个访问级别模板参数，并保留原有尺寸检查与精确元素比较。Eigen 3.4/5.0.1 的完整测试均通过。',
+    problem: 'LOCAL 模式能算对广义加速度 ddq，但新建 Data 或换姿态复用时，关节线加速度可能出错。先对同一姿态做一次正向运动学，问题又会消失。',
+    reasoning: '重力在世界坐标系中方向固定，换到关节坐标系时却要随姿态旋转。LOCAL 只更新了父子间的相对位姿，沿用世界位姿缓存就可能读到上一次的方向。',
+    solution: '从根节点开始，用本次算出的相对旋转逐关节传递重力，再将它加回线加速度。用新建和复用的 Data 分别计算，逐关节与正向运动学核对。',
   },
   evo: {
     problem: '非重叠的距离型 RPE 只记录达到阈值的 pose，却没有把 pose 0 作为首个端点；轨迹第一段因此永远缺席，开头累计的位姿误差也不会进入统计。',

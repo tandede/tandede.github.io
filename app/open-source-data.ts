@@ -15,7 +15,7 @@ export type OpenSourceVisualization = 'largest-approx-mismatch' | 'enum-checkpoi
   | 'classwise-label-mapping' | 'episode-hook-overlap'
   | 'video-frame-export' | 'cubecl-cargo-features' | 'scalar-morphology-tail'
   | 'camera-recognition-colors' | 'markdown-fenced-examples' | 'remote-checkpoint-retention'
-  | 'setup-cmake-selection';
+  | 'setup-cmake-selection' | 'local-aba-gravity';
 
 export type OpenSourceContributionEntry = {
   id: string;
@@ -538,15 +538,26 @@ export const openSourceProjects: OpenSourceProject[] = [
     visualization: 'nullish-zero',
   },
   {
-    slug: 'pinocchio', name: 'Pinocchio', logo: 'https://github.com/stack-of-tasks.png?size=128', accent: '#b84622', role: 'CONTRIBUTOR', href: 'https://github.com/stack-of-tasks/pinocchio', prHref: 'https://github.com/stack-of-tasks/pinocchio/pull/2940',
+    slug: 'pinocchio', name: 'Pinocchio', logo: 'https://raw.githubusercontent.com/stack-of-tasks/pinocchio/53a9bf4f35ff3eade5b57c7d1a11fdb24a5d1554/assets/favicons/favicon-196x196.png', accent: '#b84622', role: 'CONTRIBUTOR', href: 'https://github.com/stack-of-tasks/pinocchio', prHref: 'https://github.com/stack-of-tasks/pinocchio/pull/2996', mergedAt: '2026-12-10',
     function: '面向机器人系统的高性能刚体动力学库，提供运动学、动力学、解析导数、约束与碰撞等算法，并通过 C++、Python、ROS 和多种自动微分后端服务于控制、优化与仿真。',
-    problem: '`compare_maps()` 以 `Eigen::MapBase<D, Level>` 接收操作数。对于 `Eigen::Map<RowVector, Eigen::Aligned16>` 这类对齐动态行向量，GCC 10 发现具体 Map 类型存在歧义的 `MapBase` 基类路径，无法完成模板实参推导，使 `MatrixStackTpl::operator==` 在编译阶段直接失败。',
-    reasoning: '这个 helper 实际只依赖矩阵表达式共有的 `rows()`、`cols()` 与逐元素比较，并不读取 Map 的对齐方式、访问级别或存储映射能力。函数签名绑定 `MapBase` 不仅暴露了不需要的继承细节，还额外引入两个 `Level` 模板参数；正确契约应是稳定且无歧义的 `MatrixBase` 表达式接口。',
-    solution: '将两个形参改为 `const Eigen::MatrixBase<D>&`，模板参数从 `D1, Level1, D2, Level2` 收敛为 `D1, D2`；函数体仍先比较行列数，再执行原有的精确元素比较。已有 `MatrixStackTpl::operator==` 测试继续覆盖该路径，无需添加只验证内部 helper 的重复用例。',
-    impact: '对齐 Map 在 GCC 10 下重新获得可推导的唯一参数转换路径，`MatrixStackTpl` 相等比较可以正常编译，同时未改变尺寸不匹配和精确比较语义。Eigen 3.4 与 5.0.1 两套构建分别完成 312/314 个步骤，并各自通过 136 项测试。',
-    highlight: 'MAP STORAGE ≠ MATRIX EXPRESSION CONTRACT',
-    takeaway: '用 MatrixBase 表达比较契约，避开对齐 Map 的继承歧义',
-    visualization: 'aligned-map-base',
+    problem: '以 LOCAL 模式调用铰接体算法（ABA）时，返回的广义加速度 ddq 正确，写入 data.a 的关节线加速度却可能出错。同一组输入，直接计算和先跑一次同姿态正向运动学再计算，会得到不同的关节线加速度。',
+    reasoning: '加回重力时，需要知道重力在当前关节坐标系中的方向。LOCAL 遍历只更新父子关节间的相对位姿 liMi，旧实现却从世界位姿缓存 oMi 读取旋转。新建 Data 时这里是单位旋转，复用 Data 时又可能是上一姿态的旋转。',
+    solution: '在有外力和无外力两个入口都从根节点的模型重力出发。首次前向遍历用每个关节的相对旋转将父节点的重力转入子坐标系，再将根节点加速度清零。末次遍历把局部重力加回线加速度分量，角加速度直接取自 data.a_gf。',
+    impact: '两项回归分别从新建 Data 和已存入另一姿态的 Data 起步，后一项还施加外力。测试把 ABA 返回的 ddq 连同当前关节位置和速度送入正向运动学，再逐关节比对完整的空间加速度，覆盖仅检查 ddq 会漏过的错误。',
+    highlight: 'gᵢ = Rᵀ gₚ',
+    takeaway: '沿关节链传递重力，让局部加速度只取决于当前姿态',
+    visualization: 'local-aba-gravity',
+    contributions: [{
+      id: 'aligned-map-base', title: '用 MatrixBase 修复 GCC 10 的对齐 Map 比较',
+      prHref: 'https://github.com/stack-of-tasks/pinocchio/pull/2940', mergedAt: '2026-08-31',
+      problem: '`compare_maps()` 以 `Eigen::MapBase<D, Level>` 接收操作数。对于 `Eigen::Map<RowVector, Eigen::Aligned16>` 这类对齐动态行向量，GCC 10 发现具体 Map 类型存在歧义的 `MapBase` 基类路径，无法完成模板实参推导，使 `MatrixStackTpl::operator==` 在编译阶段直接失败。',
+      reasoning: '这个 helper 实际只依赖矩阵表达式共有的 `rows()`、`cols()` 与逐元素比较，并不读取 Map 的对齐方式、访问级别或存储映射能力。函数签名绑定 `MapBase` 不仅暴露了不需要的继承细节，还额外引入两个 `Level` 模板参数；正确契约应是稳定且无歧义的 `MatrixBase` 表达式接口。',
+      solution: '将两个形参改为 `const Eigen::MatrixBase<D>&`，模板参数从 `D1, Level1, D2, Level2` 收敛为 `D1, D2`；函数体仍先比较行列数，再执行原有的精确元素比较。已有 `MatrixStackTpl::operator==` 测试继续覆盖该路径，无需添加只验证内部 helper 的重复用例。',
+      impact: '对齐 Map 在 GCC 10 下重新获得可推导的唯一参数转换路径，`MatrixStackTpl` 相等比较可以正常编译，同时未改变尺寸不匹配和精确比较语义。Eigen 3.4 与 5.0.1 两套构建分别完成 312/314 个步骤，并各自通过 136 项测试。',
+      highlight: 'MAP STORAGE ≠ MATRIX EXPRESSION CONTRACT',
+      takeaway: '用 MatrixBase 表达比较契约，避开对齐 Map 的继承歧义',
+      visualization: 'aligned-map-base',
+    }],
   },
   {
     slug: 'evo', name: 'evo', logo: 'https://github.com/MichaelGrupp.png?size=128', accent: '#356ba6', role: 'CONTRIBUTOR', href: 'https://github.com/MichaelGrupp/evo', prHref: 'https://github.com/MichaelGrupp/evo/pull/778',
