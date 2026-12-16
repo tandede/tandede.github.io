@@ -245,9 +245,10 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .paper-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; padding: 26px 38px 30px 220px; background: #f8faff; border-top: 1px solid var(--line); }
 .paper-detail > div > span { color: var(--blue); font-size: 10px; font-weight: 750; }
 .paper-detail p { margin: 8px 0 0; color: #4b5565; font-size: 12px; line-height: 1.78; }
-.paper-detail > a { display: inline-flex; grid-column: 1 / -1; align-items: center; justify-self: end; gap: 9px; color: var(--blue); font-size: 11px; font-weight: 700; }
-.paper-detail > a svg { transition: transform 180ms ease; }
-.paper-detail > a:hover svg { transform: translateX(4px); }
+.paper-links { display: flex; flex-wrap: wrap; grid-column: 1 / -1; justify-self: end; gap: 12px 24px; }
+.paper-links a { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-size: 13px; font-weight: 700; }
+.paper-links a svg { transition: transform 180ms ease; }
+.paper-links a:hover svg { transform: translateX(4px); }
 
 .experience-list { display: grid; gap: 28px; }
 .experience-card { --glow-x: 50%; --glow-y: 50%; overflow: hidden; border: 1px solid var(--line-strong); background: var(--white); box-shadow: 0 14px 34px rgba(16, 24, 40, 0.055); transition: border-color 260ms ease, box-shadow 320ms ease, background 120ms ease; }
@@ -2270,15 +2271,17 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .has-motion [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
 .has-motion [data-motion]:not(.is-motion-visible) * { animation-play-state: paused !important; }
 
-.has-motion .focus-table[data-motion] .focus-row,
-.has-motion .paper-list[data-motion] .paper-row,
-.has-motion .project-grid[data-motion] .project-card,
-.has-motion .opensource-grid[data-motion] .opensource-card,
-.has-motion .workstream-grid[data-motion] .workstream-card,
-.has-motion .detail-metrics[data-motion] > div,
-.has-motion .detail-story[data-motion] .detail-flow-item {
-  opacity: 0;
-  transform: translateY(16px);
+@media (prefers-reduced-motion: no-preference) {
+  .has-motion .focus-table[data-motion] .focus-row,
+  .has-motion .paper-list[data-motion] .paper-row,
+  .has-motion .project-grid[data-motion] .project-card,
+  .has-motion .opensource-grid[data-motion] .opensource-card,
+  .has-motion .workstream-grid[data-motion] .workstream-card,
+  .has-motion .detail-metrics[data-motion] > div,
+  .has-motion .detail-story[data-motion] .detail-flow-item {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 .has-motion .is-motion-visible.focus-table .focus-row,
 .has-motion .is-motion-visible.paper-list .paper-row,
@@ -2523,7 +2526,7 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
   .paper-role { grid-column: 2; grid-row: 3; }
   .paper-toggle { grid-column: 3; grid-row: 1 / 3; }
   .paper-detail { grid-template-columns: 1fr; padding: 24px 20px 28px 50px; }
-  .paper-detail > a { grid-column: auto; justify-self: start; }
+  .paper-links { justify-self: start; }
   .experience-header { grid-template-columns: 30px 48px minmax(0, 1fr); }
   .experience-header > strong { grid-column: 3; }
   .experience-intro { grid-template-columns: 1fr; }

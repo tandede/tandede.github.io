@@ -67,7 +67,7 @@ const papers = [
   {
     venue: 'EMNLP 2026 Main', role: '共同一作', metric: '281 Tasks · 14 Systems',
     title: 'RealClawBench: Live OpenClaw Benchmarks from Real Developer-Agent Sessions',
-    href: 'https://arxiv.org/abs/2606.03889',
+    href: 'https://aclanthology.org/2026.emnlp-main.1856/',
     question: '传统代码与 Agent 基准通常由人工或模型合成，任务描述、工作区状态和验证方式都比较理想化；真实开发请求却常依赖本地文件、隐含上下文和不完整意图，因此模型在合成基准上的分数很难直接代表真实工作流能力。',
     method: '从真实开发者—Agent 会话中构建任务，依次完成隐私筛选、执行环境重建、意图保持式改写与确定性 Verifier 设计；同时控制改写前后的任务分布偏移，让每个实例能够在隔离环境中重复执行和自动判定。',
     result: '发布 281 个可执行任务，final-vs-source 的最大 JSD 仅 0.0448；系统评测 14 个模型与 Agent 组合，最优通过率仍只有 65.8%，显示真实开发工作流与合成基准之间仍存在明显能力差距。',
@@ -89,20 +89,47 @@ const papers = [
     result: '8B 模型在安全评测上达到与 SFT+DPO 相当的效果，并在部分安全指标上超过 DeepSeek-R1 671B；单模型即可支持多种安全策略，减少重复训练、部署与后续维护成本。',
   },
   {
-    venue: 'ICML 2026', role: 'Contributors', metric: '104 Repositories · 40.2% Pass',
-    title: 'NL2Repo-Bench: Towards Long-Horizon Repository Generation Evaluation of Coding Agents',
-    href: 'https://arxiv.org/abs/2512.12730',
-    question: '函数补全或单文件修复无法覆盖真实软件开发中的长期规划、跨模块依赖和工程交付；需要一个从自然语言需求出发、直接考察完整仓库生成能力的评测。',
-    method: '从 104 个真实 Python 项目构建长程任务，只向模型提供自然语言需求与空工作区；Agent 需要自主完成架构设计、依赖选择、多模块实现、测试调试，并最终交付能够安装和运行的完整仓库。',
-    result: '头部模型的平均测试通过率仅为 40.2%。主要失败包括过早终止、全局一致性丢失、跨文件依赖脆弱，以及数百轮交互中长期规划能力不足。',
+    venue: 'NeurIPS 2026', role: '共同作者', metric: '1B +5.39% · 3B +4.34%',
+    title: 'HESTIA: A Hessian-Guided Differentiable Quantization-Aware Training Framework for Extremely Low-Bit LLMs',
+    conferenceHref: 'https://neurips.cc/virtual/2026/poster/148592',
+    href: 'https://arxiv.org/abs/2601.20745',
+    linkLabel: '阅读早期预印本',
+    question: '把大模型权重量化到极少几个取值时，训练中的微小更新经常跨不过舍入边界。连续权重已变化，前向计算用到的离散权重却可能长期停在同一档。',
+    method: '训练初期用温度可调的 Softmax 对候选量化值加权，让小幅更新也能影响前向计算。根据离线估计的 Hessian 迹为各个权重张量安排降温速度，最终切换到部署时使用的硬量化。',
+    result: '在 Llama 3.2 的 1B 和 3B 模型上，平均零样本准确率相对 Tequila 分别提升 5.39% 和 4.34%。训练耗时分别增加约 2.5% 和 2.9%，推理时无需额外计算。',
   },
   {
-    venue: 'ACL 2026 Findings', role: 'Co-author', metric: 'BrowseComp-ZH · +11%',
+    venue: 'NeurIPS 2026', role: '共同作者', metric: 'W2/A4 · 79.33% Top-1',
+    title: 'RPFQ-ViT: Rotated Phase-Frame Quantization for Extremely Low-Bit Weights in Vision Transformers',
+    conferenceHref: 'https://neurips.cc/virtual/2026/poster/151887',
+    href: 'https://arxiv.org/abs/2610.04457',
+    question: '在视觉 Transformer 中，逐个舍入权重会改变线性投影的方向。当每个权重只有 2 比特时，如何在压缩模型的同时保留对图像分类重要的方向信息？',
+    method: '把通道两两配对，在二维平面内学习旋转角度和一组候选方向，再用缩放系数恢复幅值。量化只替换线性层，注意力、归一化和激活函数沿用原有计算方式。',
+    result: '在 ImageNet-1K 上，ViT-B/16 使用 2 比特权重和 4 比特激活，Top-1 准确率达到 79.33%。在 iOS 和 Android 实测中，相比 FP32，模型压缩了约 5.4 至 7.1 倍，端到端推理加速约 1.4 至 1.6 倍。',
+  },
+  {
+    venue: 'Data Science and Engineering 2026', role: '共同作者', metric: '6 Domains · 4 Metric Families',
+    title: 'From Foundations to Frontiers: A Comprehensive Survey of Safety Evaluation Benchmarks for Large Language Models',
+    href: 'https://link.springer.com/article/10.1007/s41019-026-00364-8',
+    question: '两个安全基准都给出高分，一个可能测出模型能识别有害请求，另一个却可能只测出模型经常拒答。如何判断这些分数能否比较，又能说明哪些实际风险？',
+    method: '从数据构建、任务设计和评分方式三个环节比较各类基准。除通用安全风险外，综述还考察医疗、金融、法律、教育、媒体和工业六个领域，并分析多模态模型和智能体带来的评测难题。',
+    result: '综述归纳了攻击成功率、安全或不安全回答比例、拒答与过度拒答率、模型裁判评分四类指标。以拒答为例，在有害请求上统计拒答率，再用正常请求测量误拒率，才能看出安全提升是否牺牲了可用性。',
+  },
+  {
+    venue: 'ICML 2026', role: '共同作者', metric: '104 Repositories · 40.2% Pass',
+    title: 'NL2Repo-Bench: Towards Long-Horizon Repository Generation Evaluation of Coding Agents',
+    href: 'https://proceedings.mlr.press/v306/ding26j.html',
+    question: '函数补全或单文件修复无法覆盖真实软件开发中的长期规划、跨模块依赖和工程交付；需要一个从自然语言需求出发、直接考察完整仓库生成能力的评测。',
+    method: '从 104 个真实 Python 项目构建长程任务，只向模型提供自然语言需求与空工作区；Agent 需要自主完成架构设计、依赖选择、多模块实现、测试调试，并最终交付能够安装和运行的完整仓库。',
+    result: '仅提供需求文档时，Claude Code 搭配 Claude Sonnet 4.5 的平均测试通过率最高，为 40.2%，104 个仓库中有 3 个通过全部测试。额外提供单元测试后，同一组合的平均通过率升至 59.4%，全部通过的仓库增至 18 个。',
+  },
+  {
+    venue: 'ACL 2026 Findings', role: '共同作者', metric: 'BrowseComp-ZH · 7.1% → 18.0%',
     title: 'ARC: Active and Reflection-driven Context Management for Long-Horizon Information Seeking Agents',
     href: 'https://aclanthology.org/2026.findings-acl.930/',
     question: '长程信息检索会不断累积网页片段、搜索路径与中间推断，固定保留全部历史容易造成上下文膨胀、信息冲突和 context rot，使 Agent 忘记目标或反复搜索。',
     method: '将上下文视为需要持续维护的动态内部状态：Agent 主动监测当前信息是否仍然有效，通过反思识别缺口和冲突，再对记忆内容进行保留、压缩或修订，而不是被动等待上下文窗口耗尽。',
-    result: '在 BrowseComp-ZH 上获得最高 11% 的绝对提升，并在长程检索过程中表现出更稳定的信息保留与查询规划能力，验证主动式上下文管理相较静态截断或摘要更有效。',
+    result: '使用 Qwen2.5-32B-Instruct 时，BrowseComp-ZH 的 Pass@1 从 ReAct 的 7.1% 提高到 ARC 的 18.0%，提升 10.9 个百分点。相同模型下，Pass@3 也从 14.5% 提高到 33.2%。',
   },
 ];
 
@@ -161,7 +188,31 @@ export default function Home() {
       <section className="research-section" id="research"><div className="section-shell"><details className="section-fold" open>
         <SectionHeading index="02" label="所选论文" english="SELECTED PUBLICATIONS" />
         <div className="section-fold-content"><div className="venue-ticker" aria-hidden="true"><div className="venue-ticker-track" style={{ '--ticker-duration': `${Math.max(24, paperVenues.length * 4.8)}s` } as CSSProperties}>{[0, 1].map((group) => <div className="venue-ticker-group" key={group}>{paperVenues.map((venue) => <span key={`${group}-${venue}`}>{venue}</span>)}</div>)}</div></div>
-        <div className="paper-list" data-reveal data-motion>{papers.map((paper, index) => <details className="paper-row" key={paper.title} open={index === 0}><summary><span className="paper-index">{String(index + 1).padStart(2, '0')}</span><span className="paper-venue">{paper.venue}</span><strong>{paper.title}</strong><span className="paper-role">{paper.role}</span><span className="paper-metric">{paper.metric}</span><span className="paper-toggle">+</span></summary><div className="paper-detail"><div><span>研究问题</span><p>{paper.question}</p></div><div><span>核心方法</span><p>{paper.method}</p></div><div><span>公开结果</span><p>{paper.result}</p></div><a href={paper.href} {...externalLinkProps}>阅读论文原文 <PiArrowUpRightBold aria-hidden="true" /></a></div></details>)}</div>
+        <div className="paper-list" data-reveal data-motion>
+          {papers.map((paper, index) => (
+            <details className="paper-row" key={paper.title} open={index === 0}>
+              <summary>
+                <span className="paper-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="paper-venue">{paper.venue}</span>
+                <strong>{paper.title}</strong>
+                <span className="paper-role">{paper.role}</span>
+                <span className="paper-metric">{paper.metric}</span>
+                <span className="paper-toggle">+</span>
+              </summary>
+              <div className="paper-detail">
+                <div><span>研究问题</span><p>{paper.question}</p></div>
+                <div><span>核心方法</span><p>{paper.method}</p></div>
+                <div><span>公开结果</span><p>{paper.result}</p></div>
+                <div className="paper-links">
+                  {paper.conferenceHref && (
+                    <a href={paper.conferenceHref} {...externalLinkProps}>NeurIPS 会议页 <PiArrowUpRightBold aria-hidden="true" /></a>
+                  )}
+                  <a href={paper.href} {...externalLinkProps}>{paper.linkLabel ?? '阅读论文原文'} <PiArrowUpRightBold aria-hidden="true" /></a>
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
         </div>
       </details></div></section>
 

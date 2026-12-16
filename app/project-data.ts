@@ -88,7 +88,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'NL2Repo-Bench',
     subtitle: 'Long-Horizon Repository Generation',
     href: 'https://github.com/multimodal-art-projection/NL2RepoBench',
-    paperHref: 'https://arxiv.org/abs/2512.12730',
+    paperHref: 'https://proceedings.mlr.press/v306/ding26j.html',
     accent: '#d65f34',
     intro: '从一份自然语言需求和空工作区出发，要求 Coding Agent 自主重建可安装、可运行的完整 Python 仓库，并用真实上游 pytest 衡量长程软件工程能力。',
     problem: '函数补全、单文件修复和已有仓库中的 Issue 解决，都预先提供了大量结构信息，难以判断 Agent 能否持续完成架构设计、依赖管理、跨文件实现、调试和打包交付。完整仓库生成需要一个更长、更严格且能够客观验收的评测场景。',
