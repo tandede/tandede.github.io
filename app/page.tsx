@@ -83,7 +83,9 @@ const papers = [
   {
     venue: 'AAAI 2026', role: '学生一作', metric: '1 Model · 3 Safety Modes',
     title: 'Efficient Switchable Safety Control in LLMs via Magic-Token-Guided Co-Training',
-    href: 'https://ojs.aaai.org/index.php/AAAI/article/view/41130',
+    conference: { label: 'AAAI 出版页', href: 'https://ojs.aaai.org/index.php/AAAI/article/view/41130' },
+    href: 'https://arxiv.org/abs/2508.14904',
+    linkLabel: '阅读扩展版',
     question: '模型在不同场景下需要正常回答、展示风险行为或拒绝危险请求，常见做法是为每种安全策略单独训练与部署模型，带来重复训练、显存占用和版本维护成本。',
     method: '提出 Magic-Token 引导的单阶段协同训练，在同一模型内联合编码 positive、negative 与 rejective 三种安全行为；通过系统级指令和对应控制 Token，在推理阶段切换模型行为，并形成可分离的 Safety Alignment Margin。',
     result: '8B 模型在安全评测上达到与 SFT+DPO 相当的效果，并在部分安全指标上超过 DeepSeek-R1 671B；单模型即可支持多种安全策略，减少重复训练、部署与后续维护成本。',
@@ -91,7 +93,7 @@ const papers = [
   {
     venue: 'NeurIPS 2026', role: '共同作者', metric: '1B +5.39% · 3B +4.34%',
     title: 'HESTIA: A Hessian-Guided Differentiable Quantization-Aware Training Framework for Extremely Low-Bit LLMs',
-    conferenceHref: 'https://neurips.cc/virtual/2026/poster/148592',
+    conference: { label: 'NeurIPS 会议页', href: 'https://neurips.cc/virtual/2026/poster/148592' },
     href: 'https://arxiv.org/abs/2601.20745',
     linkLabel: '阅读早期预印本',
     question: '把大模型权重量化到极少几个取值时，训练中的微小更新经常跨不过舍入边界。连续权重已变化，前向计算用到的离散权重却可能长期停在同一档。',
@@ -101,7 +103,7 @@ const papers = [
   {
     venue: 'NeurIPS 2026', role: '共同作者', metric: 'W2/A4 · 79.33% Top-1',
     title: 'RPFQ-ViT: Rotated Phase-Frame Quantization for Extremely Low-Bit Weights in Vision Transformers',
-    conferenceHref: 'https://neurips.cc/virtual/2026/poster/151887',
+    conference: { label: 'NeurIPS 会议页', href: 'https://neurips.cc/virtual/2026/poster/151887' },
     href: 'https://arxiv.org/abs/2610.04457',
     question: '在视觉 Transformer 中，逐个舍入权重会改变线性投影的方向。当每个权重只有 2 比特时，如何在压缩模型的同时保留对图像分类重要的方向信息？',
     method: '把通道两两配对，在二维平面内学习旋转角度和一组候选方向，再用缩放系数恢复幅值。量化只替换线性层，注意力、归一化和激活函数沿用原有计算方式。',
@@ -204,8 +206,8 @@ export default function Home() {
                 <div><span>核心方法</span><p>{paper.method}</p></div>
                 <div><span>公开结果</span><p>{paper.result}</p></div>
                 <div className="paper-links">
-                  {paper.conferenceHref && (
-                    <a href={paper.conferenceHref} {...externalLinkProps}>NeurIPS 会议页 <PiArrowUpRightBold aria-hidden="true" /></a>
+                  {paper.conference && (
+                    <a href={paper.conference.href} {...externalLinkProps}>{paper.conference.label} <PiArrowUpRightBold aria-hidden="true" /></a>
                   )}
                   <a href={paper.href} {...externalLinkProps}>{paper.linkLabel ?? '阅读论文原文'} <PiArrowUpRightBold aria-hidden="true" /></a>
                 </div>
