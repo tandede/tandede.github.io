@@ -1,11 +1,62 @@
 import { PiArrowRightBold } from 'react-icons/pi';
+import { contributionExamples } from './open-source-examples';
 import type { OpenSourceProject } from './open-source-data';
 
 function Arrow() {
   return <PiArrowRightBold className="visual-arrow" aria-hidden="true" />;
 }
 
+function ExampleDiagram({ kind }: { kind: keyof typeof contributionExamples }) {
+  if (kind === 'keypoint-scalar-array') return (
+    <div className="example-points" role="img" aria-label="原始两行中，关节 1 分别位于 (2, 3) 和 (8, 9)。倒序后先取第二行。">
+      <span>输入</span><span>关节 0</span><strong>关节 1</strong><span>关节 2</span>
+      <span>姿态 0</span><span>(0, 1)</span><strong>(2, 3)</strong><span>(4, 5)</span>
+      <span>姿态 1</span><span>(6, 7)</span><strong>(8, 9)</strong><span>(10, 11)</span>
+    </div>
+  );
+
+  if (kind === 'fkine-path-poses') return (
+    <div className="example-poses" role="img" aria-label="路径从基座开始，依次保存六个连杆的位姿。工具变换只作用于第六个连杆。">
+      <strong>基座</strong>
+      {[1, 2, 3, 4, 5].map(index => <span key={index}>T{index}</span>)}
+      <strong>T6 × 工具</strong>
+    </div>
+  );
+
+  if (kind === 'state-geometry-fit') return (
+    <figure className="example-radii">
+      <svg viewBox="0 0 300 108" role="img" aria-label="以相同比例画出的椭球中心截面，当前 x 半径为默认值的四倍，z 半径为三倍。">
+        <path d="M5 54H295 M150 2V106" stroke="currentColor" opacity=".35" />
+        <ellipse cx="150" cy="54" rx="128" ry="48" stroke="currentColor" strokeWidth="2" fill="currentColor" fillOpacity=".08" />
+        <ellipse cx="150" cy="54" rx="32" ry="16" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" fill="none" />
+      </svg>
+      <figcaption>椭球中心的 XZ 截面，虚线为默认值，实线为当前值</figcaption>
+    </figure>
+  );
+
+  return null;
+}
+
+function isExample(kind: string): kind is keyof typeof contributionExamples {
+  return Object.hasOwn(contributionExamples, kind);
+}
+
 export default function OpenSourceVisual({ kind }: { kind: OpenSourceProject['visualization'] }) {
+  if (isExample(kind)) {
+    const example = contributionExamples[kind];
+    return <div className="contribution-visual visual-contract-table" data-visual={kind}>
+      <table>
+        <caption>{example.caption}<ExampleDiagram kind={kind} /></caption>
+        <thead><tr>{example.headers.map(heading => <th key={heading} scope="col">{heading}</th>)}</tr></thead>
+        <tbody>
+          {example.rows.map(([label, first, second]) => (
+            <tr key={label}><th scope="row">{label}</th><td>{first}</td><td>{second}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>;
+  }
+
   if (kind === 'tangent-ray-root') return <div className="contribution-visual visual-tangent-ray" data-visual={kind}>
     <div className="tangent-plane" role="img" aria-label="从负四到正四的水平射线在中点与半径为二的球相切">
       <div className="tangent-sphere"><span>半径 2</span></div>
