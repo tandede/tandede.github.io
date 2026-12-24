@@ -1007,6 +1007,43 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .visual-contract-table thead th { background: color-mix(in srgb, var(--detail-accent) 8%, white); color: var(--detail-accent); font-size: 14px; }
 .visual-contract-table tbody th, .visual-contract-table td { font-size: 15px; line-height: 1.6; }
 .visual-contract-table tbody td:last-child { font-weight: 650; }
+.example-steps, .example-splits, .example-blocks, .example-dimensions, .example-buffer {
+  --cell-bg: color-mix(in srgb, var(--detail-accent) 10%, white);
+  display: grid;
+  gap: 8px;
+  max-width: 740px;
+  margin: 20px auto 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.example-steps { align-items: center; grid-template-columns: 1fr auto 1fr auto 1fr; }
+.example-steps > :is(span, strong), .example-buffer > * { padding: 12px 6px; background: var(--cell-bg); border-radius: 8px; }
+.example-steps strong { box-shadow: inset 0 0 0 1px var(--detail-accent); }
+.example-steps svg { color: var(--detail-accent); font-size: 18px; justify-self: center; }
+.example-splits > div, .example-dimensions > div { display: flex; align-items: center; gap: 4px; }
+.example-splits span, .example-dimensions span { margin-right: 6px; }
+.example-splits strong { background: var(--cell-bg); padding: 10px 0; border-radius: 5px; }
+.example-splits strong:last-child { background: color-mix(in srgb, var(--detail-accent) 27%, white); }
+.example-blocks { grid-template-columns: 72px repeat(3, 1fr); align-items: center; }
+.example-blocks i { height: 28px; border-radius: 5px; border: 1px solid var(--detail-accent); background: var(--detail-accent); }
+.example-blocks .partial { background: linear-gradient(to right, var(--detail-accent) 50%, transparent 50%); }
+.example-blocks .unused { border-style: dashed; background: transparent; }
+.example-dimensions b { flex: 1; display: flex; gap: 1px; }
+.example-dimensions i { height: 26px; flex: 1; background: var(--detail-accent); border-radius: 2px; }
+.example-dimensions i:nth-child(2) { opacity: .65; }
+.example-dimensions i:nth-child(3) { opacity: .35; }
+.example-dimensions figcaption { font-weight: 500; line-height: 1.6; }
+.example-buffer { grid-template-columns: repeat(4, 1fr); gap: 0; }
+.example-buffer strong { color: var(--detail-accent); }
+.example-buffer strong + strong { border-left: 2px dashed var(--detail-accent); border-radius: 0; }
+@media (max-width: 640px) {
+  .example-steps { grid-template-columns: 1fr; gap: 4px; }
+  .example-steps > :is(span, strong) { padding: 8px; }
+  .example-steps svg { transform: rotate(90deg); }
+  .example-dimensions > div { gap: 3px; }
+}
 .example-points, .example-poses { display: grid; gap: 4px; margin: 20px auto 0; max-width: 680px; font-size: 14px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
 .example-points { grid-template-columns: repeat(4, 1fr); }
 .example-poses { grid-template-columns: 1.25fr repeat(5, 1fr) 2fr; }
@@ -1018,7 +1055,15 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .visual-contract-table[data-visual="zip-entry-segments"] thead th:first-child { width: 40%; }
 .visual-contract-table:is([data-visual="automodel-registration-syntax"], [data-visual="feast-component-index"], [data-visual="sample-factory-upstream-ref"]) thead th:nth-child(2) { width: 48%; }
 @media (max-width: 560px) {
-  .visual-contract-table caption { font-size: 16px; padding-bottom: 14px; }
+  .visual-contract-table caption { font-size: 16px; padding-bottom: 14px; text-wrap: balance; }
+  .visual-contract-table:is([data-visual="rtb-example-directories"], [data-visual="simbody-package-discovery"]) thead th:nth-child(2) { width: 43%; }
+  .visual-contract-table:is(
+    [data-visual="octomap-clean-build"],
+    [data-visual="dbt-cli-manifest-filter"],
+    [data-visual="tensor-loss-axes"],
+    [data-visual="performance-scene-switches"],
+    [data-visual="ninja-debug-executable"]
+  ) thead th:last-child { width: 46%; }
   .visual-contract-table th, .visual-contract-table td { padding: 10px 5px; }
   .visual-contract-table tbody th, .visual-contract-table td { font-size: 14px; }
 }

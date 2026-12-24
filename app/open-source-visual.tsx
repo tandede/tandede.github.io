@@ -6,7 +6,86 @@ function Arrow() {
   return <PiArrowRightBold className="visual-arrow" aria-hidden="true" />;
 }
 
-function ExampleDiagram({ kind }: { kind: keyof typeof contributionExamples }) {
+type ExampleKind = keyof typeof contributionExamples;
+
+const exampleSteps: Partial<Record<ExampleKind, [string, string, string]>> = {
+  'pointcloud-output-status': ['打开文件', '逐点写入', '关闭并复查'],
+  'rl-unplugged-shard-publish': ['临时文件', '检查状态和长度', '原子替换'],
+  'gps-fractional-degrees': ['12.125°', '0.125 × 60 = 7.5′', '0.5 × 60 = 30″'],
+  'device-sampling-keywords': ['samplingPeriod=32', '开启相机识别', '回读 32 ms'],
+  'continue-edit-race': ['末条编辑中', '确认新文本', '续写追加到末尾'],
+  'transformed-observation-space': ['原区间 [0, 3]', '先减 1，再乘 2', '新区间 [−2, 4]'],
+  'sentence-column-concat': ['两列 Column', '两次完整切片', '[a, b, c, d]'],
+  'kinematics-options-isolation': ['模块 A 设置选项', '独立的默认字典', '模块 B 保持默认'],
+  'cli-path-preflight': ['逐个检查路径', '全部通过', '加载转写模型'],
+};
+
+function ExampleDiagram({ kind }: { kind: ExampleKind }) {
+  const steps = exampleSteps[kind];
+  if (steps) return (
+    <div className="example-steps">
+      <span>{steps[0]}</span><PiArrowRightBold aria-hidden="true" />
+      <span>{steps[1]}</span><PiArrowRightBold aria-hidden="true" /><strong>{steps[2]}</strong>
+    </div>
+  );
+
+  if (kind === 'fedavg-example-weights') return (
+    <div className="example-splits">
+      <div><span>按批次</span><strong style={{ flex: 2 }}>A · 50%</strong><strong style={{ flex: 2 }}>B · 50%</strong></div>
+      <div><span>按样本</span><strong style={{ flex: 33 }}>A · 34.4%</strong><strong style={{ flex: 63 }}>B · 65.6%</strong></div>
+    </div>
+  );
+
+  if (kind === 'deepnvme-block-alignment') return (
+    <div className="example-blocks" role="img" aria-label="每格 4096 字节，6144 只占一个半块，12288 刚好占三块">
+      <span>6144 B</span><i /><i className="partial" /><i className="unused" />
+      <span>12288 B</span><i /><i /><i />
+    </div>
+  );
+
+  if (kind === 'sa-vectorized-rerun' || kind === 'pose-empty-keypoints') {
+    const pose = kind === 'pose-empty-keypoints';
+    const groups = pose ? 17 : 10;
+    const components = pose ? 3 : 2;
+    return (
+      <figure className="example-dimensions">
+        {(pose ? ['每人'] : ['链 1', '链 2']).map(label => (
+          <div key={label} aria-hidden="true">
+            <span>{label}</span>
+            {Array.from({ length: groups }, (_, i) => (
+              <b key={i}>{Array.from({ length: components }, (_, j) => <i key={j} />)}</b>
+            ))}
+          </div>
+        ))}
+        <figcaption>{pose ? '每人 17 个关节，每个关节 3 列。即使无人通过筛选，列宽仍为 51。' : '每行是一条链，每组是一次采样，组内两个分量组成一个向量。'}</figcaption>
+      </figure>
+    );
+  }
+
+  if (kind === 'vector-buffer-neighbors') return (
+    <div className="example-buffer" role="img" aria-label="槽位 3 与 4 物理相邻，但来自不同环境。槽位 3 不能向后跨到槽位 4，槽位 4 也不能向前跨到槽位 3。">
+      <span>环境 1</span><strong>3 ↺</strong><strong>↻ 4</strong><span>环境 2</span>
+    </div>
+  );
+
+  if (kind === 'color-octree-copy') return (
+    <figure className="example-radii">
+      <svg viewBox="0 0 320 94" role="img" aria-label="示意抽取两个非空分支。旧副本保留根节点颜色但后代失去颜色，递归复制使每层节点都保留 RGB。">
+        {[0, 1].map(side => (
+          <g key={side} transform={`translate(${side * 160} 0)`} stroke="currentColor" strokeWidth="1.5">
+            <path d="M80 15 45 46M80 15 115 46M45 46 23 78M45 46 67 78" fill="none" />
+            <circle cx="80" cy="15" r="11" fill="#42a6b9" />
+            <circle cx="45" cy="46" r="10" fill={side ? '#f6b846' : 'white'} />
+            <circle cx="115" cy="46" r="10" fill={side ? '#9c8ee8' : 'white'} />
+            <circle cx="23" cy="78" r="10" fill={side ? '#fb9677' : 'white'} />
+            <circle cx="67" cy="78" r="10" fill={side ? '#8acb89' : 'white'} />
+          </g>
+        ))}
+      </svg>
+      <figcaption>左图只有根节点保留颜色，右图沿非空分支逐层复制 RGB。</figcaption>
+    </figure>
+  );
+
   if (kind === 'keypoint-scalar-array') return (
     <div className="example-points" role="img" aria-label="原始两行中，关节 1 分别位于 (2, 3) 和 (8, 9)。倒序后先取第二行。">
       <span>输入</span><span>关节 0</span><strong>关节 1</strong><span>关节 2</span>

@@ -5,7 +5,334 @@ import { PiArrowUpRightBold, PiConfettiBold } from 'react-icons/pi';
 type StoryHeading = { label: string; title: string };
 type Presentation = { eyebrow: string; title: string; lead: string; story: [StoryHeading, StoryHeading, StoryHeading, StoryHeading] };
 
+function technicalCase(eyebrow: string, title: string, lead: string, headings: [string, string, string, string]): Presentation {
+  return {
+    eyebrow, title, lead,
+    story: [
+      { label: '问题表现', title: headings[0] },
+      { label: '原因分析', title: headings[1] },
+      { label: '调整方法', title: headings[2] },
+      { label: '验证结果', title: headings[3] },
+    ],
+  };
+}
+
 const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
+  'vector-buffer-neighbors': technicalCase(
+    'REPLAY BUFFER · VECTOR ENVIRONMENTS', '用真实写入的转移展示向量回放缓冲区边界',
+    '即使两个相邻槽位都没有结束回合，下一步也未必能从一个槽位走到另一个。',
+    ['未写入的槽位也能返回索引', '相邻位置分属不同环境', '只遍历已经写入的六条转移', '把采样结果追溯到写入记录'],
+  ),
+  'rl-unplugged-shard-publish': technicalCase(
+    'OFFLINE RL · ATOMIC CACHE', '防止并发转换把下载中的数据分片当作完整缓存',
+    '两个离线训练任务同时准备 Breakout 数据时，后启动的任务只能读到已经下载完成的分片。',
+    ['没有读到记录却写出两行', '文件存在不代表下载完成', '校验成功才公开缓存文件', '重叠运行并核对动作和奖励'],
+  ),
+  'sphinx-api-source': technicalCase(
+    'SPHINX · API GENERATION', '让 API 文档修改在重新构建后仍然保留',
+    'API 参考页从 Python 接口的说明生成，找准编辑位置才能让改动跨越多次文档构建。',
+    ['手写页面在构建后消失', '区分来源与生成目录', '把编辑入口指向接口源码', '重新生成并检查 Batch 页面'],
+  ),
+  'atari-command-defaults': technicalCase(
+    'ATARI · CLI ARGUMENTS', '让 Atari 基准命令按声明的类型解析参数',
+    '运行基准前，命令行解析器需要先把任务名称、学习率和训练开关准确交给环境工厂。',
+    ['六条示例的选项拼写不匹配', '默认参数也要通过类型检查', '保留开关含义并改用整数', '逐条解析 56 条基准命令'],
+  ),
+  'napi-rs-guide-redirect': technicalCase(
+    'TYPESCRIPT · NATIVE BINDINGS', '修正 TypeScript 指南中循环跳转的 napi-rs 链接',
+    '从 TypeScript 接口追踪到 Rust 实现时，开发者可以通过 napi-rs 的项目仓库查看绑定机制和示例。',
+    ['请求总是回到原地址', '从响应头定位循环', '同步修改指南与文档副本', '检查响应状态和两份文件'],
+  ),
+  'scalar-index-prefilter-chain': technicalCase(
+    'PYTHON · VECTOR PREFILTER', '让 Python 向量预过滤示例保持为一条表达式',
+    '给向量检索加上标量过滤条件时，筛选和结果转换都要接在同一个查询对象上。',
+    ['过滤语句触发缩进错误', '续行提示符不改变 Python 语法', '让括号跨越整条调用链', '连同跳过的示例一起编译'],
+  ),
+  'embedding-registry-snippets': technicalCase(
+    'TEXT EMBEDDINGS · PYTHON SDK', '修正 OCI 与 VoyageAI 向量化示例的缩进和注册表调用',
+    '读者从参考页复制的代码需要在空白 Python 文件中独立解析，页面排版不应改变代码层级。',
+    ['复制代码后首行无法解析', '外层缩进和断开的方法链', '统一入口并补齐独立导入', '对照源码与渲染后的代码'],
+  ),
+  'envpool-sweep-matrix': technicalCase(
+    'ENVPOOL · LAUNCHER', '让 EnvPool 并行示例生成可执行的实验组合',
+    '并行启动器先载入实验定义，再为环境和种子的每个组合安排进程。示例需要在第一步就指向实际存在的模块。',
+    ['实验定义在派发前就导入失败', '同名任务可能使用不同训练后端', '切换到已有的并行实验定义', '检查生成的全部实验组合'],
+  ),
+  'actor-critic-constructor': technicalCase(
+    'MODEL FACTORY · ACTOR–CRITIC', '让自定义策略模型按工厂约定完成构造',
+    '自定义模型示例既要能直接运行，也要允许读者随后替换编码器、核心网络和解码器。',
+    ['语法修复后仍缺一个参数', '工厂调用约定只有三项', '复用默认组件并按需注册', '从模型构建验证到前向推理'],
+  ),
+  'per-policy-worker-count': technicalCase(
+    'BATCHED SAMPLING · WORKERS', '按策略指定批量采样的推理进程数',
+    '环境负责并行仿真，策略负责推理。两类进程的数量由不同选项控制。',
+    ['旧进程选项无法解析', '按策略分别创建推理进程', '分开写两类进程的参数', '核对一条和两条策略的配置'],
+  ),
+  'pointcloud-output-status': technicalCase(
+    'OCTOMAP · PCD EXPORT', '让点云导出失败反映在退出状态中',
+    '转换脚本只看退出码时，它必须能区分完整点云、未创建文件和只写出一部分数据的文件。',
+    ['缺失或残缺的点云被当作成功', '打开、写入和关闭都可能失败', '检查输出流并报告目标路径', '同时核对失败状态和有效点云'],
+  ),
+  'color-octree-copy': technicalCase(
+    'OCTOMAP · DEEP COPY', '复制彩色八叉树时保留每一层的 RGB',
+    '一次完整的深复制需要让根节点和每个已分配的子节点都保留各自的占用值与颜色。',
+    ['根节点颜色正常，后代颜色丢失', '基类复制递归创建了通用节点', '沿八个分支复制非空彩色子树', '逐节点比较后再改动副本'],
+  ),
+  'octovis-qt-dependencies': technicalCase(
+    'OCTOVIS · QT BUILD', '按查看器的实际构建要求更新 Qt 依赖',
+    '只构建地图工具和同时构建三维查看器，需要准备的开发包不同。',
+    ['旧命令只提供 Qt 4 包', '查看器独立查找图形依赖', '用 Ubuntu 构建配置校准安装步骤', '比对命令语法和实际构建记录'],
+  ),
+  'octovis-license-paths': technicalCase(
+    'OCTOVIS · MARKDOWN LINKS', '修复 Octovis 内置查看器的两个相对链接',
+    '仓库中实际存在的文件，必须同时满足 Markdown 链接语法和当前目录的相对寻址规则才能打开。',
+    ['一个链接失效，另一个未生成', '区分文件拼写和路径解析错误', '按实际文件名与所在目录定位', '用两种渲染器复核目标'],
+  ),
+  'octomap-clean-build': technicalCase(
+    'CMAKE · BUILD TREE', '让全新检出的源码可以直接按指南构建',
+    '区分两个构建入口之前，先看命令执行时所在的目录。相同的 build 名称可以代表两棵不同的构建树。',
+    ['第一次进入构建目录就失败', '单库与整仓使用不同起点', '先创建目录再配置工程', '执行示例并检查生成文件'],
+  ),
+  'octomap-example-source': technicalCase(
+    'OCTOMAP · FIRST EXAMPLE', '修正入门指南里的八叉树示例源码路径',
+    '从入门文档跳到可执行示例，最直接的核对依据是构建目标真正编译了哪个文件。',
+    ['两份指南指向缺失目录', '从目标定义反查源文件', '去掉重复的目录层级', '构建并运行入门示例'],
+  ),
+  'batch-view-online-default': technicalCase(
+    'PYTHON SDK · BATCH FEATURE VIEW', '对齐批量特征视图的在线检索默认值',
+    '批量特征视图能否用于在线查询，取决于创建视图时写入定义的开关。',
+    ['省略参数后无法按预期在线检索', '参考签名和 SDK 默认值不一致', '说明开启方式并补齐七个参数', '比较对象与序列化结果'],
+  ),
+  'label-view-dual-store': technicalCase(
+    'LABEL VIEW · DUAL WRITE', '让新标签同时出现在在线查询和历史训练数据中',
+    '模型反馈既可以用来查询最近一次标签，也可以累积为后续训练需要的历史记录。',
+    ['线上有新标签，历史查询却读不到', '两个查询读取不同存储', '明确选择双写和文件要求', '比对三行记录的六个字段'],
+  ),
+  'on-demand-request-fields': technicalCase(
+    'ON-DEMAND FEATURES · REQUEST SCHEMA', '补齐按需特征计算的两个整数输入',
+    '同一条司机转化率记录可以结合两个请求值生成两列实时特征，前提是示例能解析字段类型并找到输入列。',
+    ['修正标点后还会遇到名称错误', '请求字段和基础特征来源不同', '显式导入类型并说明前置视图', '两种输入列名得到相同结果'],
+  ),
+  'custom-file-source-roundtrip': technicalCase(
+    'OFFLINE STORE · PROTOBUF', '让自定义文件源在反序列化后仍能定位原始数据',
+    '将特征视图保存到注册表后，另一个进程需要从记录中找到正确的类型并恢复它的配置。',
+    ['两个示例都无法编译', '恢复对象需要类型和路径', '复用构造逻辑并保存自定义配置', '用多种路径和字段映射检查还原'],
+  ),
+  'stream-feature-view-team-tag': technicalCase(
+    'STREAM FEATURES · TAGS', '让流式特征视图沿用司机实体和团队标签',
+    '批量和流式特征可以属于同一个团队。标签示例需要让两种视图引用相同的业务实体，才能直接比较。',
+    ['顶部缩进掩盖了未闭合的调用', '实体和输入源需要明确来源', '复用司机实体和转化率字段', '核对标签的序列化结果'],
+  ),
+  'kinesis-source-view-contract': technicalCase(
+    'KINESIS · FEATURE VIEW', '将 Kinesis 数据源接到 SDK 支持的特征视图',
+    '流数据如何写入、历史记录从哪里读取，以及特征视图提供哪些字段，是接入 Kinesis 时需要分别确定的三件事。',
+    ['构造数据源和创建视图分别失败', '原始比率由摄取任务提供', '按支持的接口建立普通视图', '检查源与视图的序列化结果'],
+  ),
+  'dbt-cli-manifest-filter': technicalCase(
+    'DBT · COMMAND LINE', '让 dbt 示例正确读取清单并按标签筛选模型',
+    '在导入特征定义之前，可以先列出目标标签对应的模型和列，核对清单中哪些内容会进入后续步骤。',
+    ['一组命令报错，另一组筛选失效', '短选项对应了不同的参数', '明确指定清单与标签', '加入其他标签的对照模型'],
+  ),
+  'gitbook-monitoring-targets': technicalCase(
+    'GITBOOK · FEATURE MONITORING', '修复数据集指南和 GitBook 菜单中的失效入口',
+    '从已保存的数据集查看特征分布和空值率时，正文链接与站点菜单都应指向当前可用的监控说明。',
+    ['旧教程和用量页已无法访问', '三处配置分别决定跳转目标', '更新监控链接并清理旧入口', '同时检查相对链接和重定向'],
+  ),
+  'rps-action-sprites': technicalCase(
+    'ROCK PAPER SCISSORS · SPRITE MAPPING', '让当前出招和回合历史使用同一套手势图',
+    '石头剪刀布既有三动作模式，也可以加入 Spock 和蜥蜴。更新手势图时，要同时检查双方当前出招和下方的历史记录。',
+    ['默认预览没有覆盖扩展手势', '五张图同时用于两位玩家和历史区', '保留映射并更新完整对局', '枚举双方动作检查 102 帧'],
+  ),
+  'go-board-intersections': technicalCase(
+    'GO · INTERSECTION ALIGNMENT', '让不同路数的围棋棋子都落在交叉点中心',
+    '围棋的落点位于网格线交叉处。棋子图片包含透明边缘，贴图宽度和相邻落点的距离并不相同。',
+    ['图块间距与棋子宽度相差一像素', '依据交叉点定位图像中心', '分别处理标准底图和可变路数', '在两个对角验证落点与重置'],
+  ),
+  'connect-four-canvas': technicalCase(
+    'CONNECT FOUR · SPRITE COMPOSITION', '先在原始网格落子，再整体缩放四子棋棋盘',
+    '四子棋的逻辑位置是行列编号，画面里的落点则由底图的起点和相邻孔位的距离共同决定。',
+    ['单独缩放可能改变落点', '孔位间距固定为 16 像素', '在同一画布完成合成', '逐格检查两色棋子和空位'],
+  ),
+  'chess-sprite-grid': technicalCase(
+    'CHESS · PIXEL GRID', '让棋盘的 64 个方格与棋子贴图对齐',
+    '国际象棋环境按固定网格放置棋子。替换棋盘素材时，底图与棋子必须使用同一个起点和格距。',
+    ['外边框改变棋格位置', '由格距确定有效区域', '分别映射棋盘与十二张棋子图', '用十五组画面对照棋局'],
+  ),
+  'seed-test-instances': technicalCase(
+    'REPRODUCIBILITY · SEEDED RESET', '说明种子测试如何比较两个独立环境',
+    '判断环境能否重复生成相同轨迹，需要明确测试创建了几个实例、如何重置以及比较多长的动作序列。',
+    ['照指南传参会报类型错误', '两个实例共用种子和动作', '写清可选周期数及默认值', '检查两种入口的重置行为'],
+  ),
+  'transformed-observation-space': technicalCase(
+    'OBSERVATION WRAPPERS · BOX BOUNDS', '让观测空间准确描述变换后的 CartPole 数据',
+    '观测包装器对外声明的空间需要覆盖它实际返回的数据。即使数值看起来合理，类型和边界中的任意一项不匹配都会让包含检查失败。',
+    ['重置得到的数据超出声明空间', '类型提升和区间变换分别处理', '先算单环境边界，再组成批次', '同时验证整个批次与每一行'],
+  ),
+  'vector-autoreset-skip': technicalCase(
+    'VECTOR ENVIRONMENTS · AUTORESET', '向量环境采样时保留终止步，跳过重置步',
+    '同一次向量调用中，有的环境正在执行动作，有的正在开始新回合。写回放缓冲区时，必须逐个判断。',
+    ['过滤错一步会留下无效样本', '结束和重置分在两次调用', '逐环境使用上一批的结束标志', '覆盖终止与时间上限截断'],
+  ),
+  'frozen-lake-hole-state': technicalCase(
+    'FROZENLAKE · TERMINAL FRAME', '只在角色落入的冰洞显示碎冰',
+    '回合以落水结束时，最后一帧应能让人分辨角色掉进了哪一个冰洞。',
+    ['落水后各个冰洞看起来相同', '用角色位置区分相同地形', '仅切换命中格的贴图', '逐像素对照两处冰洞'],
+  ),
+  'fedavg-example-weights': technicalCase(
+    'FEDAVG · CLIENT WEIGHTS', '按样本数聚合模型更新和测试损失',
+    '两台客户端都跑了两个批次，其中一台却比另一台多看了 30 条样本。用批次数衡量它们的贡献，会改变全局模型和评估结果。',
+    ['相同批次数掩盖了样本量差异', '末批的大小决定它应占的权重', '先还原批损失总和，再求全局均值', '用合并后的 96 条样本作对照'],
+  ),
+  'tensor-loss-axes': technicalCase(
+    'CP · PARAFAC2', '让分解示例的坐标轴和误差公式对应实际计算',
+    '比较张量分解算法时，曲线的一个点同时回答了两个问题。计算用了多久，当前解距离参考结果还有多远。',
+    ['按原标签读图会颠倒快慢与精度', '从绘图参数找到坐标的来源', '只校准轴标题和损失公式', '用最终拟合结果独立重算误差'],
+  ),
+  'sentence-column-concat': technicalCase(
+    'DATASETS · COLUMN ACCESS', '先读出句子列，再按列顺序拼接文本',
+    '降维、量化和均方误差评估都要准备句子集合。五个示例在进入模型计算之前就执行了同一种列拼接。',
+    ['五个示例止步于数据准备', '需要按列拼接而非按行交错', '每列取完整切片再相加', '用同一模型对照两种 MSE'],
+  ),
+  'bert-device-property': technicalCase(
+    'PYTORCH · DEVICE PROPERTY', '用参数实际所在的设备校验模型属性',
+    '检测模型的设备属性是否正确，可以直接读取模型参数所在的位置。',
+    ['设备正确却被断言拒绝', '单设备参数可提供参照', '比较完整设备对象', '复测 CPU 和 MPS'],
+  ),
+  'splade-quora-weights': technicalCase(
+    'SPARSE ENCODER · SPLADE', '补齐 SPLADE 查询与文档的正则权重',
+    'SPLADE 在查询端和文档端分别控制稀疏性。示例要为两端提供各自的权重，才能构造损失函数。',
+    ['构造损失时两次找不到变量', '查询与文档使用不同权重', '按配套脚本补上两个参数', '同时检查损失与梯度'],
+  ),
+  'tts-provider-ready': technicalCase(
+    'TTS · PROVIDER LIFECYCLE', '明确语音提供方如何中止初始化',
+    '语音列表能否加载取决于就绪检查的控制流程。把错误对象当成普通返回值，调用方仍会走成功路径。',
+    ['返回错误后仍显示已加载', '调用方只等待完成信号', '明确异常路径和语音 ID', '用模拟提供方检查实际调用顺序'],
+  ),
+  'continue-edit-race': technicalCase(
+    'CHAT · CONCURRENT EDITS', '防止续写结果覆盖刚确认的编辑',
+    '当用户和模型同时修改最后一条回复时，较晚到达的生成结果有可能把刚保存的文字覆盖掉。',
+    ['两个入口都能引发覆盖', '写入冲突只发生在同一条消息', '让点击、菜单和命令共享约束', '延迟回复并改变操作顺序'],
+  ),
+  'device-sampling-keywords': technicalCase(
+    'PYTHON · DEVICE SAMPLING', '让五个设备方法接受文档中的采样周期参数',
+    '相同的周期按位置传入能生效，写出参数名却会失败。沿着 Python 调用路径可以把问题定位到五个独立的方法签名。',
+    ['五个方法拒绝手册中的参数名', '通用传感器的修正未覆盖独立方法', '统一形参，保持原生调用不变', '从相机读回识别采样周期'],
+  ),
+  'sensor-enable-period': technicalCase(
+    'PYTHON · SENSOR API', '对齐传感器和输入设备的 enable 参数名',
+    'GPS 的一次调用错误暴露了共享传感器基类与三种独立输入设备之间相同的接口偏差。',
+    ['写出周期名就触发异常', '十五类传感器共享一个实现', '在绑定层统一四处形参', '逐项验证十八种设备'],
+  ),
+  'gps-fractional-degrees': technicalCase(
+    'GPS · ANGLE CONVERSION', '按度、分、秒逐级转换 GPS 坐标',
+    '把一度拆成六十分时，取整的位置决定余量能不能继续传到下一步。',
+    ['半度被写成一千八百秒', '乘法与截断的顺序颠倒', '保留小数分再计算秒', '逐项对照 C 控制器输出'],
+  ),
+  'supervisor-proto-signatures': technicalCase(
+    'SUPERVISOR · PROTO API', '对齐三种语言的 Supervisor 原型查询接口',
+    '沿继承链向上查询时，下一步能调用什么方法，取决于当前接口交还的是节点、原型还是字段。',
+    ['查询参数和对象类型均有偏差', '逐层对照头文件与包装类', '订正参数、指针和常量限定', '分别检查三种语言的声明'],
+  ),
+  'joystick-button-iteration': technicalCase(
+    'JOYSTICK · BUTTON INPUT', '修正同时读取多个手柄按键的 C 函数名',
+    '一次轮询中可能有多个按键同时按下。先读到一个编号，随后还要查询是否存在第二个编号。',
+    ['正文引用未声明的函数', '用头文件确认连续读取方式', '统一首次与后续调用名称', '将两处调用交给编译器检查'],
+  ),
+  'associated-device-getters': technicalCase(
+    'JOINT · DEVICE LOOKUP', '按手里的设备标签选择关联设备查询接口',
+    '确定函数名之前，先区分手里的设备标签和要查询的目标设备。',
+    ['制动器函数被用于其他设备', '前缀由传入的设备标签决定', '修正示例并补齐关节类型', '双向核对六组设备关系'],
+  ),
+  'camera-segmentation-bool': technicalCase(
+    'CAMERA · SEGMENTATION', '修正相机分割状态查询的 C 返回类型',
+    '查询相机是否启用分割，需要能直接用于条件判断的返回值。',
+    ['示例和公开头文件声明冲突', '对照查询用途与实际返回值', '修改一处 C 函数声明', '同时检查代码块与函数类型'],
+  ),
+  'receiver-queue-capacity': technicalCase(
+    'RECEIVER · PACKET QUEUE', '明确接收队列满载时丢弃哪个数据包',
+    '用四字节队列逐步计数，可以看清读取、接收和出队对可用空间的不同影响。',
+    ['误把拒收新包理解成覆盖旧包', '检查剩余空间与整包长度', '说明推进队列的作用', '用有限和无限容量做对照'],
+  ),
+  'rtb-example-directories': technicalCase(
+    'ROBOTICS TOOLBOX · EXAMPLES', '修正机械臂教程和脚本示例的两个入口',
+    '同一个示例章节服务两种阅读方式。交互式教程可以逐步浏览，独立脚本则适合直接在本地运行。',
+    ['教程和脚本入口同时失效', '两类示例位于不同目录层级', '分别更新两个目标地址', '检查渲染结果与实际文件数'],
+  ),
+  'ets-fallback-test-patches': technicalCase(
+    'PYTHON · TEST DOUBLES', '简化 Python 3.11 下的运动学回退测试',
+    '模拟扩展不可用时，既要替换到求解器实际读取的函数，也要保证退出测试后能恢复原对象。',
+    ['同名类遮住模块名', '新解释器可以解析完整路径', '直接在调用点替换函数', '分别验证有无原生扩展'],
+  ),
+  'kinematics-options-isolation': technicalCase(
+    'KINEMATICS · INSTANCE STATE', '隔离正逆运动学模块的默认求解选项',
+    '同一模型中的两个运动学模块可以有不同的求解选项，是否共享配置应由创建模块的调用方决定。',
+    ['一个模块的改动影响另一个', '默认字典在定义时只创建一次', '仅在缺省时新建配置对象', '同时检查独立性和对象身份'],
+  ),
+  'simbody-package-discovery': technicalCase(
+    'CMAKE · PACKAGE DISCOVERY', '让已安装的示例找到 Simbody 配置文件',
+    '使用自定义安装位置时，示例能否开始构建，首先取决于 CMake 能否找到 Simbody 的包配置。',
+    ['装好了库，配置却找不到包', '两类变量指向不同层级', '按平台列出常见配置目录', '两版 CMake 交叉检查目录布局'],
+  ),
+  'fixed-lag-example-index': technicalCase(
+    'GTSAM · POSE SLAM', '让稳定版示例目录直接指向固定时窗平滑器',
+    '对比批量和增量固定时窗平滑器时，可以使用同一个示例观察它们如何融合两路里程计数据。',
+    ['示例移走后索引仍留在原处', '按源码位置和任务类别定位', '让稳定版条目直接链接 C++ 文件', '两种渲染器核对唯一入口'],
+  ),
+  'sincos-angle-reduction': technicalCase(
+    'TRIGONOMETRY · ARGUMENT REDUCTION', '给持续累加的旋转角度划定计算范围',
+    '物体每转一圈都回到同一朝向，记录旋转的浮点数却会继续增大。快速三角函数能否算准，取决于还能保留多少圈内的角度信息。',
+    ['旋转累加后正弦值越界', '大数相减损失象限内的余量', '在向量和标量入口注明范围', '用大角度复现数值偏差'],
+  ),
+  'soft-body-query-scope': technicalCase(
+    'SOFT BODY · COLLISION QUERIES', '区分软体碰撞查询与仿真中的接触响应',
+    '用射线检测一张布的位置，与让两张布在运动中彼此碰撞，分别依赖引擎的查询接口和仿真逻辑。',
+    ['功能列表容易让读者误判', '仿真与查询走不同路径', '分别说明碰撞对象和投射方式', '核对对象筛选与查询实现'],
+  ),
+  'performance-scene-switches': technicalCase(
+    'BENCHMARKS · SCENE SELECTION', '让性能测试列出的场景与构建选项一致',
+    '运行物理性能测试时，显式选择的场景必须和实际执行的工作负载一致，才能比较不同构建的结果。',
+    ['可选场景与帮助列表不一致', '默认回退误用于显式参数', '按同一个编译条件筛选名称', '核对两种构建的参数分支'],
+  ),
+  'debug-library-postfix': technicalCase(
+    'CMAKE · DEBUG POSTFIX', '说明安装选项怎样改变 Debug 静态库名称',
+    '构建成功后，如果打包脚本仍然在找旧文件名，它会把已经生成的调试库误判为缺失。',
+    ['打包脚本找不到调试库', '配置和安装开关共同决定后缀', '补充默认行为和库名示例', '核对三种组合的实际产物'],
+  ),
+  'release-note-build-links': technicalCase(
+    'MARKDOWN · RELATIVE LINKS', '修正版本说明中的三处构建指南链接',
+    '同一个相对地址在不同目录中可能指向不同文件。版本说明里的构建指南需要在仓库和生成的文档站上都能打开。',
+    ['三类构建说明都无法跳转', '相对路径从 Docs 目录出发', '只调整链接目标', '同时检查仓库与生成页面'],
+  ),
+  'ninja-debug-executable': technicalCase(
+    'CMAKE · NINJA MULTI-CONFIG', '修正 Linux 多配置构建的测试程序路径',
+    '用 Ninja Multi-Config 生成工程后，构建目录可以同时容纳多个配置。运行单元测试时需要明确选择刚刚生成的那一份。',
+    ['启动脚本与测试先后失败', '权限和产物目录分别出错', '两处命令指向相同的调试版本', '用生成目标和预演核对路径'],
+  ),
+  'sa-vectorized-rerun': technicalCase(
+    'NUMPYRO · VECTORIZED SA', '为 SA 采样保留链维度，支持重复运行',
+    '两条链分别抽取十个二维向量时，输出要同时保留链、采样次数和事件三个方向。只看前两维，容易漏掉一次静默的数据丢失。',
+    ['二维样本悄悄少了一维', '初始化与重复运行分别影响链轴', '保留逐链随机键并按状态分派', '更改预热步数后对照新内核'],
+  ),
+  'deepnvme-block-alignment': technicalCase(
+    'CHECKPOINT · DEEPNVME', '在转换检查点前校验 DeepNVMe 块大小',
+    '通用检查点转换器可以选择不同的读写后端。相同的显式配置应在选择后端之前得到一致的校验结果。',
+    ['仅为正数仍可能落在块的中间', '多条转换路径共用配置入口', '在更新进程设置前检查整除关系', '同时核对拒绝路径与转换结果'],
+  ),
+  'pose-empty-keypoints': technicalCase(
+    'YOLO POSE · ONNX / OPENCV', '没有检测到人时也保留姿态关键点的三个维度',
+    '图像里没有人，或置信度门槛滤掉了所有候选，都是正常的推理结果。后处理仍要向下游提供形状明确的数组。',
+    ['无目标时丢失了输出形状', '零个元素不能唯一确定关节数', '用关键点列宽恢复中间维度', '两种后端和两种模型导出交叉复测'],
+  ),
+  'cli-path-preflight': technicalCase(
+    'FUNASR · CLI INPUTS', '说明整批音频在加载模型之前如何检查路径',
+    '批量转写时，即使第一段音频存在，后面的一条错误路径也可能使整批任务没有任何输出。',
+    ['第二条路径有误，第一条也没输出', '路径验证和音频解码分属两个阶段', '写清预检时机与整批退出行为', '用缺失的第二个文件复现'],
+  ),
+  'http-client-audio-args': technicalCase(
+    'HTTP · MULTIPART UPLOAD', '让音频上传示例调用正确的 HTTP 客户端',
+    '示例里指定的主机和端口决定上传目标，音频参数则由客户端读取并包装为文件请求。',
+    ['上传命令被服务端解析器拒绝', '参数归属取决于程序角色', '改用客户端并引用完整路径', '离线核对请求地址和文件名'],
+  ),
   'lancedb-jest-upsert-filter': {
     eyebrow: 'JEST · TEST SELECTION',
     title: '让 Jest 只运行指定的 upsert 用例',
