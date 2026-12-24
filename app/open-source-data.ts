@@ -867,7 +867,7 @@ export const openSourceProjects: OpenSourceProject[] = [
     visualization: 'porter-duff-alpha',
   },
   {
-    slug: 'gymnasium', name: 'Gymnasium', logo: 'https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/main/docs/_static/img/favicon.png', accent: '#008f95', role: 'CONTRIBUTOR', href: 'https://github.com/Farama-Foundation/Gymnasium', prHref: 'https://github.com/Farama-Foundation/Gymnasium/pull/1952', mergedAt: '2026-12-22',
+    slug: 'gymnasium', name: 'Gymnasium', logo: 'https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/7fd96e8a93d9f07594ca54310c01e0ec7a4f8573/docs/_static/img/favicon.svg', accent: '#008f95', role: 'CONTRIBUTOR', href: 'https://github.com/Farama-Foundation/Gymnasium', prHref: 'https://github.com/Farama-Foundation/Gymnasium/pull/1952', mergedAt: '2026-12-22',
     function: 'Farama Foundation 维护的标准单智能体强化学习环境 API，提供环境注册、创建、向量化和 Wrapper 组合机制，并包含经典控制、Box2D、MuJoCo 等参考环境与工具。',
     problem: '单环境示例给 float32 观测加上 float64 噪声，却仍沿用原类型。向量示例平移并放大数据后也保留了原边界，第一次重置就能得到空间之外的观测。',
     reasoning: '非负噪声只会抬高上界，同时提升结果精度。向量示例的线性变换保持大小顺序，可以用同一个函数变换单环境的上下界，再让包装器构造批量空间。',
