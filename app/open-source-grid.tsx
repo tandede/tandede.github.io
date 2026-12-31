@@ -90,6 +90,7 @@ function OpenSourceCard({ item, count }: { item: OpenSourceProject; count?: numb
   const [activeTab, setActiveTab] = useState<StoryTabKey>('problem');
   const [lockedTab, setLockedTab] = useState<StoryTabKey | null>(null);
   const starsLabel = typeof count === 'number' ? `${formatStars(count)} Stars` : 'Stars';
+  const releaseLabel = item.release?.showOnCard === false ? undefined : item.release?.label;
   const contributionTotal = 1 + (item.contributions?.length ?? 0);
   const latestReference = contributionReference(item.prHref);
   const contributionLinkLabel = contributionTotal > 1 ? `查看全部 ${contributionTotal} 项贡献` : '查看完整贡献';
@@ -115,11 +116,18 @@ function OpenSourceCard({ item, count }: { item: OpenSourceProject; count?: numb
   return <article className="opensource-card" id={`repository-${item.slug}`} data-glow style={{ '--repo-accent': item.accent } as CSSProperties} onMouseLeave={resetFloatingPreview}>
     <div className="opensource-face opensource-front">
       <div className="opensource-card-top">
-        <div className="opensource-identity">
+        <div className="opensource-identity" data-long-release={(releaseLabel?.length ?? 0) > 10 || undefined}>
           {item.logo && <img src={item.logo} alt="" />}
           <div>
             <h3>{item.name}</h3>
-            <div className="opensource-meta"><span className="repo-stars" title={typeof count === 'number' ? `${count.toLocaleString('en-US')} GitHub Stars` : '正在获取 GitHub Star'}><PiStarFill aria-hidden="true" />{starsLabel}</span><span className="opensource-contribution-count">{contributionTotal} 项贡献</span>{item.release && item.release.showOnCard !== false && <span className="opensource-release">{item.release.label}</span>}{item.role !== 'CONTRIBUTOR' && <span className="opensource-role">{item.role}</span>}</div>
+            <div className="opensource-meta">
+              <span className="repo-stars" title={typeof count === 'number' ? `${count.toLocaleString('en-US')} GitHub Stars` : '正在获取 GitHub Star'}>
+                <PiStarFill aria-hidden="true" />{starsLabel}
+              </span>
+              <span className="opensource-contribution-count">{contributionTotal} 项贡献</span>
+              {releaseLabel && <span className="opensource-release">{releaseLabel}</span>}
+              {item.role !== 'CONTRIBUTOR' && <span className="opensource-role">{item.role}</span>}
+            </div>
           </div>
         </div>
       </div>

@@ -350,7 +350,7 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .product-preview-grid strong { margin-top: 7px; font-size: 13px; }
 .product-preview-grid span { margin-top: 5px; color: #756d7e; font-size: 10px; line-height: 1.45; }
 
-.opensource-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding-top: 8px; }
+.opensource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr)); gap: 18px; padding-top: 8px; }
 .opensource-subsection > summary { list-style: none; cursor: pointer; }
 .opensource-subsection > summary::-webkit-details-marker { display: none; }
 .opensource-category-heading { display: flex; gap: 24px; align-items: center; justify-content: space-between; margin: 8px 0 22px; padding: 10px 0; border-radius: 14px; transition: color 180ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1); }
@@ -407,7 +407,7 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .membership-repository-groups a p { margin: 7px 0 0; color: #617087; font-size: 10px; line-height: 1.55; }
 .membership-repository-groups a > svg { position: absolute; top: 17px; right: 16px; width: 13px; height: 13px; color: #6784a6; transition: color 170ms ease, transform 170ms ease; }
 .membership-repository-groups a:hover > svg, .membership-repository-groups a:focus-visible > svg { color: var(--blue); transform: translate(2px, -2px); }
-.opensource-card { --repo-accent: var(--blue); position: relative; isolation: isolate; min-height: 380px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--repo-accent) 58%, white); border-radius: 18px; background: var(--white); box-shadow: 0 8px 24px rgba(16, 24, 40, 0.055); transition: border-color 260ms ease, box-shadow 320ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+.opensource-card { container-type: inline-size; --repo-accent: var(--blue); position: relative; isolation: isolate; min-height: 380px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--repo-accent) 58%, white); border-radius: 18px; background: var(--white); box-shadow: 0 8px 24px rgba(16, 24, 40, 0.055); transition: border-color 260ms ease, box-shadow 320ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1); }
 .project-card, .opensource-card { scroll-margin-top: 88px; }
 .opensource-card::before { position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle 190px at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--repo-accent) 16%, transparent), transparent 72%), linear-gradient(145deg, #ffffff 0%, color-mix(in srgb, var(--repo-accent) 7%, white) 44%, color-mix(in srgb, var(--repo-accent) 13%, white) 100%); content: ""; opacity: 0; transition: opacity 360ms ease; }
 .opensource-card::after { position: absolute; z-index: 3; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--repo-accent), color-mix(in srgb, var(--repo-accent) 42%, white)); content: ""; transform: scaleX(0); transform-origin: left; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -421,16 +421,28 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
 .opensource-card:hover .opensource-back, .opensource-card:focus-within .opensource-back { pointer-events: auto; opacity: 1; transform: translateY(0); }
 .opensource-back { pointer-events: none; }
 .opensource-card-top { display: block; }
-.opensource-identity { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.opensource-identity { display: flex; min-width: 0; align-items: center; gap: 10px; }
 .opensource-identity > img { flex: 0 0 auto; width: 50px; height: 50px; padding: 7px; border: 1px solid color-mix(in srgb, var(--repo-accent) 28%, var(--line)); border-radius: 13px; background: var(--white); object-fit: contain; }
 .opensource-identity > div { display: grid; min-width: 0; gap: 7px; }
 .opensource-identity h3 { margin: 0; color: var(--ink); font-size: 16px; letter-spacing: -0.025em; line-height: 1.2; white-space: nowrap; }
-.opensource-meta { display: flex; flex-wrap: wrap; gap: 7px 10px; align-items: center; }
-.repo-stars { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: #875800; font-family: var(--font-geist-mono), monospace; font-size: 10px; font-weight: 750; white-space: nowrap; }
+.opensource-meta { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.repo-stars { display: inline-flex; align-items: center; gap: 4px; width: fit-content; color: #875800; font-size: 10px; font-weight: 750; }
 .repo-stars svg { width: 12px; height: 12px; color: var(--orange); }
-.opensource-role { padding: 3px 6px; color: var(--repo-accent); border: 1px solid color-mix(in srgb, var(--repo-accent) 42%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--repo-accent) 7%, white); font-family: var(--font-geist-mono), monospace; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
-.opensource-contribution-count { padding: 3px 6px; color: var(--repo-accent); border: 1px solid color-mix(in srgb, var(--repo-accent) 38%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--repo-accent) 7%, white); font-family: var(--font-geist-mono), monospace; font-size: 10px; font-weight: 800; white-space: nowrap; }
-.opensource-release { padding: 3px 6px; color: #067647; border: 1px solid #86d6b7; border-radius: 999px; background: #ecfdf3; font-family: var(--font-geist-mono), monospace; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.opensource-role { padding: 3px 5px; color: var(--repo-accent); border: 1px solid color-mix(in srgb, var(--repo-accent) 42%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--repo-accent) 7%, white); font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+.opensource-contribution-count { padding: 3px 5px; color: var(--repo-accent); border: 1px solid color-mix(in srgb, var(--repo-accent) 38%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--repo-accent) 7%, white); font-size: 10px; font-weight: 800; }
+.opensource-release { padding: 3px 5px; color: #067647; border: 1px solid #86d6b7; border-radius: 999px; background: #ecfdf3; font-size: 10px; font-weight: 800; }
+/* Long build tags use the space under the logo along with the other badges. */
+@container (max-width: 390px) {
+  .opensource-identity[data-long-release] { display: grid; grid-template-columns: auto 1fr; }
+  .opensource-identity[data-long-release] > div { display: contents; }
+  .opensource-identity[data-long-release] .opensource-meta { grid-column: 1 / -1; }
+}
+@container (max-width: 320px) {
+  .opensource-card .opensource-front { padding-inline: 16px; }
+  .opensource-identity > img { width: 44px; height: 44px; }
+  .opensource-meta { gap: 5px; letter-spacing: -.02em; }
+  .opensource-contribution-count, .opensource-release { padding-inline: 3px; }
+}
 .opensource-project { align-self: center; padding: 30px 0 20px; }
 .opensource-project p { margin: 0; color: #4b5565; font-size: 12px; line-height: 1.82; }
 .opensource-card-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; color: var(--blue); font-family: var(--font-geist-mono), monospace; font-size: 10px; font-weight: 750; border-top: 1px solid var(--line); }
@@ -2685,7 +2697,6 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
   .product-card { grid-template-columns: 1fr; }
   .product-copy { padding: 56px 36px; }
   .product-preview { min-height: 560px; border-right: 0; border-bottom: 1px solid #d8ccef; }
-  .opensource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .membership-identity { grid-template-columns: 1fr; gap: 24px; }
   .membership-identity > a { justify-self: start; }
   .membership-repository-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2811,7 +2822,6 @@ html.is-at-top .nav-contact:hover, html.is-at-top .nav-contact:focus-visible { b
   .product-preview-grid { grid-template-columns: 1fr; }
   .product-preview-grid > div { min-height: 74px; border-right: 0; border-bottom: 1px solid rgba(93, 70, 143, .16); }
   .product-preview-grid > div:last-child { border-bottom: 0; }
-  .opensource-grid { grid-template-columns: 1fr; }
   .opensource-category-heading h3 { font-size: 20px; }
   .membership-identity { padding: 24px 20px; }
   .membership-organization { align-items: flex-start; }
