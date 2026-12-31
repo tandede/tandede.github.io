@@ -46,9 +46,9 @@ export default async function OpenSourceDetail({ params }: PageProps) {
     takeaway={project.takeaway}
     externalHref={project.href}
     externalLabel="查看 GitHub 项目"
-    backHref="/#opensource"
+    backHref={`/#repository-${project.slug}`}
     backLabel="返回开源贡献"
-    pagination={<OpenSourcePagination items={openSourceProjects} currentSlug={project.slug} />}
+    pagination={<OpenSourcePagination currentSlug={project.slug} />}
     titleAddon={<><GitHubStars repositoryUrl={project.href} /><RepositoryBadge project={project} /></>}
     topVisual={<RepositoryBanner project={project} />}
     heroMeta={<RepositoryTags project={project} />}

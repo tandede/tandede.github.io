@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   PiArticle,
   PiBrain,
@@ -29,49 +29,82 @@ const navigationItems = [
   { href: '#contact', label: '联系我', english: 'CONTACT', icon: PiEnvelope },
 ];
 
+const pinKey = 'portfolio-nav-pinned';
+
+function savePin(pinned: boolean) {
+  try {
+    window.localStorage.setItem(pinKey, String(pinned));
+  } catch {
+    // Pinning still works for this page when browser storage is disabled.
+  }
+}
+
 export default function NavigationShell() {
-  const [open, setOpen] = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [mode, setMode] = useState<'closed' | 'preview' | 'open'>('closed');
   const [pinned, setPinned] = useState(false);
-  const pinPreferenceLoaded = useRef(false);
-  const visible = open || hovering || pinned;
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const visible = pinned || mode !== 'closed';
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setPinned(window.localStorage.getItem('portfolio-nav-pinned') === 'true');
-      pinPreferenceLoaded.current = true;
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    const desktop = window.matchMedia('(min-width: 1161px)');
+    const syncLayout = () => {
+      setMode('closed');
+      try {
+        setPinned(desktop.matches && window.localStorage.getItem(pinKey) === 'true');
+      } catch {
+        setPinned(false);
+      }
+    };
+    const frame = window.requestAnimationFrame(syncLayout);
+    desktop.addEventListener('change', syncLayout);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      desktop.removeEventListener('change', syncLayout);
+    };
   }, []);
 
   useEffect(() => {
-    if (pinPreferenceLoaded.current) {
-      window.localStorage.setItem('portfolio-nav-pinned', String(pinned));
+    document.documentElement.classList.toggle('nav-layout-open', pinned);
+    return () => document.documentElement.classList.remove('nav-layout-open');
+  }, [pinned]);
+
+  const close = useCallback(() => {
+    if (panel.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true });
+    if (pinned) {
+      setPinned(false);
+      savePin(false);
     }
+    setMode('closed');
   }, [pinned]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('nav-layout-open', visible);
-    return () => document.documentElement.classList.remove('nav-layout-open');
-  }, [visible]);
-
-  useEffect(() => {
+    if (!visible) return;
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setPinned(false);
-        setOpen(false);
-        setHovering(false);
-      }
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (pinned && !panel.current?.contains(document.activeElement) && document.activeElement !== toggle.current) return;
+      close();
+    };
+    const dismissOutside = (event: Event) => {
+      if (pinned || !(event.target instanceof Element)) return;
+      if (!event.target.closest('.side-nav-shell, .nav-toggle, .side-nav-backdrop')) setMode('closed');
     };
     window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, []);
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    return () => {
+      window.removeEventListener('keydown', handleEscape);
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+    };
+  }, [visible, pinned, close]);
 
-  const closeIfFloating = () => {
-    if (!pinned) {
-      setOpen(false);
-      setHovering(false);
+  const open = (event: MouseEvent<HTMLButtonElement>) => {
+    setMode('open');
+    if (event.detail === 0) {
+      window.requestAnimationFrame(() => {
+        panel.current?.querySelector<HTMLAnchorElement>('nav a')?.focus();
+      });
     }
   };
 
@@ -83,20 +116,40 @@ export default function NavigationShell() {
           {navigationItems.slice(1, -1).map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
         </nav>
         <div className="nav-actions">
-          <button className="nav-toggle" type="button" aria-controls="side-navigation" aria-expanded={visible} onClick={() => { if (visible) { setPinned(false); setOpen(false); setHovering(false); } else setOpen(true); }}><PiSidebarSimpleBold aria-hidden="true" />导航</button>
+          <button ref={toggle} className="nav-toggle" type="button" aria-controls="side-navigation" aria-expanded={visible} onClick={visible ? close : open}><PiSidebarSimpleBold aria-hidden="true" />导航</button>
           <a className="nav-contact" href="#contact"><PiEnvelope aria-hidden="true" />联系我</a>
         </div>
       </header>
 
-      <div className={`side-nav-shell${visible ? ' is-visible' : ''}${pinned ? ' is-pinned' : ''}`}>
-        <button className="side-nav-edge" type="button" aria-label="展开页面导航" onMouseEnter={() => setHovering(true)} onFocus={() => setOpen(true)}><PiListBold aria-hidden="true" /></button>
-        <aside id="side-navigation" className="side-nav-panel" aria-label="页面导航" aria-hidden={!visible} onMouseEnter={() => setHovering(true)} onMouseLeave={closeIfFloating}>
-          <div className="side-nav-head"><div><span>NAVIGATION</span><strong>页面导航</strong></div><div><button type="button" aria-label={pinned ? '取消固定导航' : '固定导航'} aria-pressed={pinned} onClick={() => { setPinned((value) => !value); setOpen(true); }}>{pinned ? <PiPushPinSlashBold aria-hidden="true" /> : <PiPushPinBold aria-hidden="true" />}</button><button type="button" aria-label="收起导航" onClick={() => { setPinned(false); setOpen(false); setHovering(false); }}><PiXBold aria-hidden="true" /></button></div></div>
-          <nav>{navigationItems.map((item, index) => { const Icon = item.icon; return <a href={item.href} key={item.href} tabIndex={visible ? 0 : -1} onClick={closeIfFloating}><span>{String(index + 1).padStart(2, '0')}</span><Icon aria-hidden="true" /><span><strong>{item.label}</strong><small>{item.english}</small></span></a>; })}</nav>
-          <p><span />移到左侧边缘可临时展开；固定后页面会自动为导航让位。</p>
+      <div className={`side-nav-shell${visible ? ' is-visible' : ''}`} onPointerLeave={() => {
+        if (mode === 'preview' && !panel.current?.contains(document.activeElement)) setMode('closed');
+      }}>
+        <button className="side-nav-edge" type="button" aria-label="展开页面导航" tabIndex={-1} onClick={open} onPointerEnter={event => {
+          if (event.pointerType === 'mouse' && !visible) setMode('preview');
+        }}><PiListBold aria-hidden="true" /></button>
+        <aside ref={panel} id="side-navigation" className="side-nav-panel" aria-label="页面导航" inert={!visible}>
+          <div className="side-nav-head">
+            <div><span>NAVIGATION</span><strong>页面导航</strong></div>
+            <div>
+              <button className="side-nav-pin" type="button" aria-label={pinned ? '取消固定导航' : '固定导航'} aria-pressed={pinned} onClick={() => {
+                setPinned(!pinned);
+                savePin(!pinned);
+                setMode('open');
+              }}>{pinned ? <PiPushPinSlashBold aria-hidden="true" /> : <PiPushPinBold aria-hidden="true" />}</button>
+              <button type="button" aria-label="收起导航" onClick={close}><PiXBold aria-hidden="true" /></button>
+            </div>
+          </div>
+          <nav>{navigationItems.map((item, index) => {
+            const Icon = item.icon;
+            return <a href={item.href} key={item.href} onClick={() => setMode('closed')}>
+              <span>{String(index + 1).padStart(2, '0')}</span><Icon aria-hidden="true" />
+              <span><strong>{item.label}</strong><small>{item.english}</small></span>
+            </a>;
+          })}</nav>
+          <p><span />固定导航后，页面会为目录留出空间。</p>
         </aside>
       </div>
-      <button className={`side-nav-backdrop${visible ? ' is-visible' : ''}`} type="button" aria-label="关闭导航" tabIndex={visible ? 0 : -1} onClick={() => { setPinned(false); setOpen(false); setHovering(false); }} />
+      <button className={`side-nav-backdrop${visible ? ' is-visible' : ''}`} type="button" aria-label="关闭导航" tabIndex={-1} inert={!visible} onClick={close} />
     </>
   );
 }

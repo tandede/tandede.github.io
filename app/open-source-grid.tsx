@@ -1,18 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
-import { PiArrowRightBold, PiStarFill } from 'react-icons/pi';
-import { openSourceCardSummaries } from './open-source-card-summaries';
+import { PiArrowRightBold, PiArrowUpRightBold, PiClockCounterClockwiseBold, PiMagnifyingGlassBold, PiSquaresFourBold, PiStarFill, PiXBold } from 'react-icons/pi';
 import type { OpenSourceCardSummary } from './open-source-card-summaries';
-import { getGitHubStarsCacheKey, githubStarsCacheDuration } from './github-stars-cache';
-import type { OpenSourceProject } from './open-source-data';
-
-function formatStars(value: number) {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1)}m`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(value >= 100_000 ? 0 : 1)}k`;
-  return value.toLocaleString('en-US');
-}
+import type { RepositoryCard } from './open-source-index';
 
 const storyTabs = [
   { key: 'problem', label: '发现问题' },
@@ -21,12 +14,6 @@ const storyTabs = [
 ] as const;
 
 type StoryTabKey = (typeof storyTabs)[number]['key'];
-
-function contributionReference(href: string) {
-  const match = href.match(/\/(pull|issues)\/(\d+)/);
-  if (!match) return '贡献记录';
-  return `${match[1] === 'pull' ? 'PR' : 'Issue'} #${match[2]}`;
-}
 
 function OpenSourceStory({ slug, summary, activeTab, lockedTab, setActiveTab, setLockedTab }: {
   slug: string;
@@ -86,23 +73,16 @@ function OpenSourceStory({ slug, summary, activeTab, lockedTab, setActiveTab, se
   </div>;
 }
 
-function OpenSourceCard({ item, count }: { item: OpenSourceProject; count?: number }) {
+const OpenSourceCard = memo(function OpenSourceCard({ item }: { item: RepositoryCard }) {
   const [activeTab, setActiveTab] = useState<StoryTabKey>('problem');
   const [lockedTab, setLockedTab] = useState<StoryTabKey | null>(null);
-  const starsLabel = typeof count === 'number' ? `${formatStars(count)} Stars` : 'Stars';
-  const releaseLabel = item.release?.showOnCard === false ? undefined : item.release?.label;
-  const contributionTotal = 1 + (item.contributions?.length ?? 0);
-  const latestReference = contributionReference(item.prHref);
+  const releaseLabel = item.badge;
+  const contributionTotal = item.entries.length;
+  const { reference: latestReference, date } = item.entries[0];
   const contributionLinkLabel = contributionTotal > 1 ? `查看全部 ${contributionTotal} 项贡献` : '查看完整贡献';
   const releaseCardFocus = (event: MouseEvent<HTMLAnchorElement>) => {
     event.currentTarget.blur();
   };
-  const summary = openSourceCardSummaries[item.slug] ?? {
-    problem: item.problem,
-    reasoning: item.reasoning,
-    solution: item.solution,
-  };
-
   const resetFloatingPreview = (event: MouseEvent<HTMLElement>) => {
     if (lockedTab) return;
     setActiveTab('problem');
@@ -117,12 +97,12 @@ function OpenSourceCard({ item, count }: { item: OpenSourceProject; count?: numb
     <div className="opensource-face opensource-front">
       <div className="opensource-card-top">
         <div className="opensource-identity" data-long-release={(releaseLabel?.length ?? 0) > 10 || undefined}>
-          {item.logo && <img src={item.logo} alt="" />}
+          {item.logo && <Image src={item.logo} alt="" width="50" height="50" />}
           <div>
             <h3>{item.name}</h3>
             <div className="opensource-meta">
-              <span className="repo-stars" title={typeof count === 'number' ? `${count.toLocaleString('en-US')} GitHub Stars` : '正在获取 GitHub Star'}>
-                <PiStarFill aria-hidden="true" />{starsLabel}
+              <span className="repo-stars" title={item.starsTitle}>
+                <PiStarFill aria-hidden="true" />{item.stars ? `${item.stars} Stars` : 'Stars'}
               </span>
               <span className="opensource-contribution-count">{contributionTotal} 项贡献</span>
               {releaseLabel && <span className="opensource-release">{releaseLabel}</span>}
@@ -132,80 +112,102 @@ function OpenSourceCard({ item, count }: { item: OpenSourceProject; count?: numb
         </div>
       </div>
       <div className="opensource-project">
-        <p>{item.function}</p>
+        <p>{item.description}</p>
       </div>
-      <a className="opensource-card-link" href={`/open-source/${item.slug}/`} target="_blank" rel="noopener noreferrer" aria-label={`在新标签页查看 ${item.name} 开源贡献详情`} onClick={releaseCardFocus}><span className="opensource-card-link-copy"><small>最新：{latestReference}{item.mergedAt ? ` · ${item.mergedAt}` : ''}</small><strong>{contributionLinkLabel}</strong></span><PiArrowRightBold aria-hidden="true" /></a>
+      <a className="opensource-card-link" href={`/open-source/${item.slug}/`} target="_blank" rel="noopener noreferrer" aria-label={`在新标签页查看 ${item.name} 开源贡献详情`} onClick={releaseCardFocus}><span className="opensource-card-link-copy"><small>最新：{latestReference}{date ? ` · ${date}` : ''}</small><strong>{contributionLinkLabel}</strong></span><PiArrowRightBold aria-hidden="true" /></a>
     </div>
     <div className="opensource-face opensource-back">
       <div className="opensource-back-head"><strong>{item.name}</strong><span>{item.role} · {contributionTotal} 项</span></div>
-      <OpenSourceStory slug={item.slug} summary={summary} activeTab={activeTab} lockedTab={lockedTab} setActiveTab={setActiveTab} setLockedTab={setLockedTab} />
-      <a className="opensource-card-link" href={`/open-source/${item.slug}/`} target="_blank" rel="noopener noreferrer" onClick={releaseCardFocus}><span className="opensource-card-link-copy"><small>最新：{latestReference}{item.mergedAt ? ` · ${item.mergedAt}` : ''}</small><strong>{contributionLinkLabel}</strong></span><PiArrowRightBold aria-hidden="true" /></a>
+      <OpenSourceStory slug={item.slug} summary={item.summary} activeTab={activeTab} lockedTab={lockedTab} setActiveTab={setActiveTab} setLockedTab={setLockedTab} />
+      <a className="opensource-card-link" href={`/open-source/${item.slug}/`} target="_blank" rel="noopener noreferrer" onClick={releaseCardFocus}><span className="opensource-card-link-copy"><small>最新：{latestReference}{date ? ` · ${date}` : ''}</small><strong>{contributionLinkLabel}</strong></span><PiArrowRightBold aria-hidden="true" /></a>
     </div>
   </article>;
+});
+
+const pageSize = 12;
+
+function normalize(text: string) {
+  return text.normalize('NFKC').toLowerCase().replace(/(pr|issue)\s*#\s*/g, '$1 #').replace(/[-_·]/g, '');
 }
 
-export default function OpenSourceGrid({ items }: { items: OpenSourceProject[] }) {
-  const [stars, setStars] = useState<Record<string, number> | null>(null);
+export default function OpenSourceGrid({ items }: { items: RepositoryCard[] }) {
+  const [query, setQuery] = useState('');
+  const [timeline, setTimeline] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
+  const search = useRef<HTMLInputElement>(null);
+  const searching = Boolean(query.trim());
+  const showList = timeline || searching;
+  const entries = useMemo(() => items.flatMap(repo => repo.entries.map(entry => ({
+    repo, entry,
+    text: normalize([repo.name, repo.owner, entry.title, entry.topic, entry.reference, entry.via, entry.date, entry.version, entry.previousVersion].join(' ')),
+  }))).sort((a, b) => (b.entry.date ?? '').localeCompare(a.entry.date ?? '')), [items]);
+  const terms = normalize(query).trim().split(/\s+/);
+  const matches = searching ? entries.filter(({ text }) => terms.every(term => text.includes(term))) : entries;
 
+  function clearSearch() {
+    setQuery('');
+    setLimit(pageSize);
+    search.current?.focus();
+  }
+
+  // A boundary link in a detail page can point back to any repository card.
   useEffect(() => {
-    const controller = new AbortController();
-    let frame = 0;
+    function revealRepository() {
+      if (!location.hash.startsWith('#repository-')) return;
+      setTimeline(false);
+      setQuery('');
+      setLimit(pageSize);
+      requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    }
+    window.addEventListener('hashchange', revealRepository);
+    return () => window.removeEventListener('hashchange', revealRepository);
+  }, []);
 
-    const loadStars = async () => {
-      const entries = await Promise.all(items.map(async (item) => {
-        const repository = new URL(item.href).pathname.replace(/^\//, '').replace(/\/$/, '');
-        const cacheKey = getGitHubStarsCacheKey(repository);
-        let staleValue: number | null = null;
-
-        try {
-          const cached = window.localStorage.getItem(cacheKey);
-          if (cached) {
-            const parsed = JSON.parse(cached) as { value: number; updatedAt: number };
-            if (typeof parsed.value === 'number') {
-              staleValue = parsed.value;
-              if (Date.now() - parsed.updatedAt < githubStarsCacheDuration) return [item.href, parsed.value] as const;
-            }
-          }
-
-          const response = await fetch(`https://api.github.com/repos/${repository}`, {
-            headers: { Accept: 'application/vnd.github+json' },
-            signal: controller.signal,
-          });
-          if (!response.ok) return [item.href, staleValue] as const;
-          const data = await response.json() as { stargazers_count?: number };
-          if (typeof data.stargazers_count !== 'number') return [item.href, staleValue] as const;
-          window.localStorage.setItem(cacheKey, JSON.stringify({ value: data.stargazers_count, updatedAt: Date.now() }));
-          return [item.href, data.stargazers_count] as const;
-        } catch {
-          return [item.href, staleValue] as const;
-        }
-      }));
-
-      if (controller.signal.aborted) return;
-      const resolved = Object.fromEntries(entries.filter((entry): entry is readonly [string, number] => typeof entry[1] === 'number'));
-      frame = window.requestAnimationFrame(() => setStars(resolved));
-    };
-
-    void loadStars();
-    return () => {
-      controller.abort();
-      window.cancelAnimationFrame(frame);
-    };
-  }, [items]);
-
-  const orderedItems = useMemo(() => items.map((item, originalIndex) => ({ item, originalIndex })).sort((left, right) => {
-    if (!stars) return left.originalIndex - right.originalIndex;
-    const difference = (stars[right.item.href] ?? -1) - (stars[left.item.href] ?? -1);
-    return difference || left.originalIndex - right.originalIndex;
-  }), [items, stars]);
-
-  useEffect(() => {
-    if (!stars || !window.location.hash.startsWith('#repository-')) return;
-    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-    if (!target) return;
-    const frame = window.requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
-    return () => window.cancelAnimationFrame(frame);
-  }, [orderedItems, stars]);
-
-  return <div className="opensource-grid" data-reveal data-motion>{orderedItems.map(({ item }) => <OpenSourceCard item={item} count={stars?.[item.href]} key={item.name} />)}</div>;
+  return <>
+    <div className="repository-tools">
+      <div className="repository-views" role="group" aria-label="浏览方式">
+        <button type="button" aria-pressed={!showList} onClick={() => { setTimeline(false); setQuery(''); setLimit(pageSize); }}>
+          <PiSquaresFourBold aria-hidden="true" />仓库 <span>{items.length}</span>
+        </button>
+        <button type="button" aria-pressed={showList} onClick={() => { setTimeline(true); setQuery(''); setLimit(pageSize); }}>
+          <PiClockCounterClockwiseBold aria-hidden="true" />贡献记录 <span>{entries.length}</span>
+        </button>
+      </div>
+      <div role="search" className="repository-search">
+        <PiMagnifyingGlassBold aria-hidden="true" />
+        <input ref={search} type="search" value={query} aria-label="搜索仓库、技术关键词、PR 编号或版本" placeholder="搜索仓库、关键词、PR 或版本"
+          onChange={event => { setQuery(event.target.value); setLimit(pageSize); }}
+          onKeyDown={event => { if (event.key === 'Escape' && searching) { event.preventDefault(); clearSearch(); } }} />
+        {query && <button type="button" aria-label="清空搜索" onClick={clearSearch}><PiXBold aria-hidden="true" /></button>}
+      </div>
+    </div>
+    <p role="status" className="repository-status">{searching ? `找到 ${matches.length} 项贡献` : timeline ? '按合入日期倒序排列，未注明日期的记录排在末尾' : ''}</p>
+    <div data-reveal data-motion className="opensource-grid" hidden={showList}>
+      {items.map(item => <OpenSourceCard item={item} key={item.slug} />)}
+    </div>
+    {showList && <div className="contribution-results">
+      {matches.slice(0, limit).map(({ repo, entry }) => {
+        const { version, previousVersion } = entry;
+        const showPrevious = searching && previousVersion && terms.some(term =>
+          normalize(previousVersion).includes(term) && !normalize(version ?? '').includes(term)
+        );
+        const label = showPrevious ? previousVersion : version;
+        return <a key={repo.slug + '/' + entry.anchor} href={`/open-source/${repo.slug}/#${entry.anchor}`} target="_blank" rel="noopener noreferrer">
+          <span className="result-repo"><Image src={repo.logo} alt="" width="24" height="24" />{repo.name}</span>
+          <span className="result-title">{entry.title}</span>
+          <span className="result-version">{label && <small>{label}</small>}</span>
+          <span className="result-ref">{entry.reference}{entry.via && ` → ${entry.via}`}</span>
+          <span className="result-date">{entry.date}</span>
+          <PiArrowUpRightBold aria-hidden="true" />
+        </a>;
+      })}
+      {matches.length === 0 && <div className="repository-empty">
+        <strong>没有匹配的贡献</strong><p>试试仓库名称或编号，例如 Webots 或 #7238。</p>
+        <button type="button" onClick={clearSearch}>清空搜索</button>
+      </div>}
+      {matches.length > limit && <button type="button" className="more-contributions" onClick={() => setLimit(limit + pageSize)}>
+        显示更多 <span>{limit} / {matches.length}</span>
+      </button>}
+    </div>}
+  </>;
 }

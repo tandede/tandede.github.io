@@ -3,7 +3,6 @@ import {
   PiArrowRightBold,
   PiArrowUpBold,
   PiArrowUpRightBold,
-  PiArticle,
   PiBrain,
   PiBroom,
   PiCaretDownBold,
@@ -11,7 +10,6 @@ import {
   PiCheckCircle,
   PiCpu,
   PiDatabase,
-  PiEnvelope,
   PiGlobeHemisphereWest,
   PiShieldCheck,
   PiSmiley,
@@ -21,7 +19,9 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { SiGithub, SiGooglescholar, SiLinkedin } from 'react-icons/si';
 import NavigationShell from './navigation-shell';
-import { openSourceProjects } from './open-source-data';
+import { repositories, contributionCount } from './open-source-index';
+import ContactEmail from './contact-email';
+import './home.css';
 import OpenSourceGrid from './open-source-grid';
 import OpenSourceMemberships from './open-source-memberships';
 import { featuredProjects } from './project-data';
@@ -164,6 +164,52 @@ const experiences = [
   },
 ];
 
+const socialLinks = [
+  { href: 'https://scholar.google.com/citations?user=6uw9ALUAAAAJ', label: '谷歌学术', icon: SiGooglescholar },
+  { href: 'https://github.com/tandede', label: 'GitHub', icon: SiGithub },
+  { href: 'https://www.linkedin.com/in/zhewen-tan-0ba830401/', label: 'LinkedIn', icon: SiLinkedin },
+];
+
+function SocialLinks() {
+  return socialLinks.map(({ href, label, icon: Icon }) => (
+    <a key={href} href={href} {...externalLinkProps}>
+      <Icon aria-hidden="true" /><strong>{label}</strong><PiArrowUpRightBold aria-hidden="true" />
+    </a>
+  ));
+}
+
+const projectByPaper = new Map(featuredProjects.map(project => [project.paperHref, project]));
+
+function ContributionOverview() {
+  const months = new Map<string, number>();
+  for (const { entries } of repositories) {
+    for (const { date } of entries) {
+      if (!date) continue;
+      const month = date.slice(0, 7);
+      months.set(month, (months.get(month) ?? 0) + 1);
+    }
+  }
+  const recent = [...months].sort(([a], [b]) => a.localeCompare(b)).slice(-6);
+  const peak = Math.max(...recent.map(([, count]) => count));
+
+  return <div className="contribution-overview">
+    <div>
+      <p><strong>{repositories.length}</strong> 个仓库<span>·</span><strong>{contributionCount}</strong> 项贡献</p>
+      <a href="#repositories">直接浏览仓库与贡献记录 <PiArrowDownRightBold aria-hidden="true" /></a>
+    </div>
+    {recent.length > 0 && <figure>
+      <figcaption>每月合入数<span>仅统计已知合入日期的记录</span></figcaption>
+      <ol>{recent.map(([month, count]) => (
+        <li key={month}>
+          <time dateTime={month}>{month.replace('-', '.')}</time>
+          <b>{count}</b>
+          <i aria-hidden="true" style={{ height: `${count / peak * 50}px` }} />
+        </li>
+      ))}</ol>
+    </figure>}
+  </div>;
+}
+
 function SectionHeading({ index, label, english }: { index: string; label: string; english: string }) {
   return <summary className="section-heading" data-reveal><span>{index}</span><div><h2>{label}</h2><small>{english}</small></div><span className="section-toggle"><span className="section-toggle-open">收起</span><span className="section-toggle-closed">展开</span><PiCaretDownBold aria-hidden="true" /></span></summary>;
 }
@@ -176,9 +222,17 @@ export default function Home() {
       <section className="hero" id="top" data-motion>
         <div className="section-shell hero-grid">
           <div className="hero-copy" data-reveal>
-            <div className="hero-title"><p className="hero-eyebrow"><span />ZHEWEN TAN · PERSONAL HOMEPAGE</p><h1>谭哲文<span>大语言模型算法研究与工程</span></h1><p className="hero-lead">我主要做大语言模型预训练数据，也关注 Agent、安全对齐与模型评测。<br />这里记录我的研究、工程实践、独立产品和开源贡献。</p></div>
-            <div className="hero-summary"><p className="hero-guide">从这里继续了解我的研究与实践</p><div className="hero-actions"><a className="action-link action-primary" href="#focus"><PiArticle aria-hidden="true" /><span>开始探索</span><PiArrowDownRightBold aria-hidden="true" /></a><a className="action-link" href="https://scholar.google.com/citations?user=6uw9ALUAAAAJ" {...externalLinkProps}><SiGooglescholar aria-hidden="true" /><span>谷歌学术</span><PiArrowUpRightBold aria-hidden="true" /></a><a className="action-link" href="https://github.com/tandede" {...externalLinkProps}><SiGithub aria-hidden="true" /><span>GitHub</span><PiArrowUpRightBold aria-hidden="true" /></a><a className="action-link" href="https://www.linkedin.com/in/zhewen-tan-0ba830401/" {...externalLinkProps}><SiLinkedin aria-hidden="true" /><span>LinkedIn</span><PiArrowUpRightBold aria-hidden="true" /></a></div></div>
+            <p className="hero-eyebrow">ZHEWEN TAN</p>
+            <h1>谭哲文</h1>
+            <p className="hero-subtitle">大语言模型算法研究与工程</p>
+            <p className="hero-lead">我在小红书 Dots 做预训练数据研究，关注网页语料质量、智能体长程任务评测和大模型安全对齐。</p>
+            <div className="hero-social"><SocialLinks /></div>
           </div>
+          <nav className="hero-index" aria-label="精选内容">
+            <a href="#research"><strong>{papers.length}</strong>所选论文<PiArrowDownRightBold aria-hidden="true" /></a>
+            <a href="#projects"><strong>{featuredProjects.length}</strong>代表项目<PiArrowDownRightBold aria-hidden="true" /></a>
+            <a href="#repositories"><strong>{contributionCount}</strong>仓库贡献<PiArrowDownRightBold aria-hidden="true" /></a>
+          </nav>
         </div>
       </section>
 
@@ -191,8 +245,9 @@ export default function Home() {
         <SectionHeading index="02" label="所选论文" english="SELECTED PUBLICATIONS" />
         <div className="section-fold-content"><div className="venue-ticker" aria-hidden="true"><div className="venue-ticker-track" style={{ '--ticker-duration': `${Math.max(24, paperVenues.length * 4.8)}s` } as CSSProperties}>{[0, 1].map((group) => <div className="venue-ticker-group" key={group}>{paperVenues.map((venue) => <span key={`${group}-${venue}`}>{venue}</span>)}</div>)}</div></div>
         <div className="paper-list" data-reveal data-motion>
-          {papers.map((paper, index) => (
-            <details className="paper-row" key={paper.title} open={index === 0}>
+          {papers.map((paper, index) => {
+            const project = projectByPaper.get(paper.href);
+            return <details className="paper-row" key={paper.title} open={index === 0}>
               <summary>
                 <span className="paper-index">{String(index + 1).padStart(2, '0')}</span>
                 <span className="paper-venue">{paper.venue}</span>
@@ -206,14 +261,15 @@ export default function Home() {
                 <div><span>核心方法</span><p>{paper.method}</p></div>
                 <div><span>公开结果</span><p>{paper.result}</p></div>
                 <div className="paper-links">
+                  {project && <a href={`/projects/${project.slug}/`} {...externalLinkProps}>查看相关项目 <PiArrowUpRightBold aria-hidden="true" /></a>}
                   {paper.conference && (
                     <a href={paper.conference.href} {...externalLinkProps}>{paper.conference.label} <PiArrowUpRightBold aria-hidden="true" /></a>
                   )}
                   <a href={paper.href} {...externalLinkProps}>{paper.linkLabel ?? '阅读论文原文'} <PiArrowUpRightBold aria-hidden="true" /></a>
                 </div>
               </div>
-            </details>
-          ))}
+            </details>;
+          })}
         </div>
         </div>
       </details></div></section>
@@ -252,8 +308,8 @@ export default function Home() {
             </div>
             <div className="product-copy">
               <p className="product-kicker"><span>独立设计与开发</span><i />PERSONAL PRODUCT</p>
-              <div className="product-title-row"><div><small>AI-RESETS.COM</small><h3>Codex 重置了吗？</h3></div><span className="product-live"><i />LIVE</span></div>
-              <p className="product-summary">面向中文 Codex 用户的额度重置追踪站。自动同步公开重置公告，以北京时间和中文速读呈现，并将分散的重置信号整理成清晰、可持续追踪的信息入口。</p>
+              <div className="product-title-row"><div><small>AI-RESETS.COM</small><h3>Codex <span>重置了吗？</span></h3></div><span className="product-live"><i />LIVE</span></div>
+              <p className="product-summary">用北京时间查看 Codex 额度重置公告，按周回看历史记录。支持邮件和微信提醒，每条记录都能追溯到公开来源。</p>
               <div className="product-features" aria-label="产品功能"><span>公开数据同步</span><span>北京时间</span><span>历史日历</span><span>邮件 + 微信提醒</span></div>
               <a className="product-link" href="https://ai-resets.com/" {...externalLinkProps}><Image className="product-link-logo" src="/ai-resets-icon.png" alt="" width={38} height={38} /><span>ai-resets.com</span><PiArrowUpRightBold aria-hidden="true" /></a>
             </div>
@@ -264,18 +320,19 @@ export default function Home() {
       <section className="opensource-section" id="opensource"><div className="section-shell"><details className="section-fold" open>
         <SectionHeading index="06" label="开源贡献" english="OPEN SOURCE" />
         <div className="section-fold-content">
+          <ContributionOverview />
           <details className="opensource-subsection" open>
             <summary className="opensource-category-heading"><div className="opensource-category-title"><span>01</span><div><small>OPEN-SOURCE MEMBERSHIP</small><h3>组织与团队身份</h3></div></div><span className="opensource-category-toggle"><span className="opensource-toggle-open">收起</span><span className="opensource-toggle-closed">展开</span><PiCaretDownBold aria-hidden="true" /></span></summary>
             <div className="opensource-subsection-content"><OpenSourceMemberships /></div>
           </details>
-          <details className="opensource-subsection" open>
+          <details className="opensource-subsection" id="repositories" open>
             <summary className="opensource-category-heading opensource-pr-heading"><div className="opensource-category-title"><span>02</span><div><small>REPOSITORY CONTRIBUTIONS</small><h3>仓库贡献</h3></div></div><span className="opensource-category-toggle"><span className="opensource-toggle-open">收起</span><span className="opensource-toggle-closed">展开</span><PiCaretDownBold aria-hidden="true" /></span></summary>
-            <div className="opensource-subsection-content"><OpenSourceGrid items={openSourceProjects} /></div>
+            <div className="opensource-subsection-content"><OpenSourceGrid items={repositories} /></div>
           </details>
         </div>
       </details></div></section>
 
-      <section className="contact-section" id="contact"><div className="section-shell contact-layout" data-reveal data-motion><div><p className="contact-eyebrow"><span />CONTACT</p><div className="contact-title"><h2>联系我</h2><PiSmiley aria-hidden="true" /></div><p className="contact-note">欢迎通过邮件联系，也可以在学术主页与开源社区找到我。</p></div><div className="contact-links"><a href="mailto:zhewentan1@gmail.com"><PiEnvelope aria-hidden="true" /><strong>邮箱</strong><PiArrowUpRightBold aria-hidden="true" /></a><a href="https://scholar.google.com/citations?user=6uw9ALUAAAAJ" {...externalLinkProps}><SiGooglescholar aria-hidden="true" /><strong>谷歌学术</strong><PiArrowUpRightBold aria-hidden="true" /></a><a href="https://github.com/tandede" {...externalLinkProps}><SiGithub aria-hidden="true" /><strong>GitHub</strong><PiArrowUpRightBold aria-hidden="true" /></a><a href="https://www.linkedin.com/in/zhewen-tan-0ba830401/" {...externalLinkProps}><SiLinkedin aria-hidden="true" /><strong>LinkedIn</strong><PiArrowUpRightBold aria-hidden="true" /></a></div></div><footer className="section-shell"><span>© 2026 ZHEWEN TAN</span><span>BEIJING · CHINA</span><a className="back-to-top" href="#top"><PiArrowUpBold aria-hidden="true" />回到顶部</a></footer></section>
+      <section className="contact-section" id="contact"><div className="section-shell contact-layout" data-reveal data-motion><div><p className="contact-eyebrow"><span />CONTACT</p><div className="contact-title"><h2>联系我</h2><PiSmiley aria-hidden="true" /></div><p className="contact-note">欢迎通过邮件联系，也可以在学术主页与开源社区找到我。</p></div><div className="contact-links"><ContactEmail /><SocialLinks /></div></div><footer className="section-shell"><span>© 2026 ZHEWEN TAN</span><span>BEIJING · CHINA</span><a className="back-to-top" href="#top"><PiArrowUpBold aria-hidden="true" />回到顶部</a></footer></section>
     </main>
   );
 }

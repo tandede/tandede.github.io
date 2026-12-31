@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { PiArrowRightBold, PiArrowsClockwise, PiBrain, PiCheckCircle, PiCirclesThreePlus, PiCube, PiFileText, PiFlask, PiGauge, PiGlobeHemisphereEast, PiShieldCheck, PiSlidersHorizontal, PiStack, PiTarget, PiTerminalWindow, PiTreeStructure, PiWarning } from 'react-icons/pi';
 import type { FeaturedProject } from './project-data';
 
@@ -132,8 +132,85 @@ export function ProjectHeroAside({ slug }: { slug: FeaturedProject['slug'] }) {
   </aside>;
 }
 
+function useShowcaseTabs(initialIndex = 0) {
+  const id = useId();
+  const [active, setActive] = useState(initialIndex);
+
+  function tabProps(index: number) {
+    const select = () => setActive(index);
+    return {
+      id: `${id}-tab-${index}`,
+      role: 'tab',
+      tabIndex: active === index ? 0 : -1,
+      'aria-selected': active === index,
+      'aria-controls': `${id}-panel`,
+      onMouseEnter: select,
+      onFocus: select,
+      onClick: select,
+      onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const tabs = event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        if (!tabs?.length) return;
+        let next: number;
+        switch (event.key) {
+          case 'ArrowLeft':
+          case 'ArrowUp': next = (index + tabs.length - 1) % tabs.length; break;
+          case 'ArrowRight':
+          case 'ArrowDown': next = (index + 1) % tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        tabs[next].focus();
+      },
+    };
+  }
+
+  // Keep Tab order controls → content. On mobile the controls already have order: -1.
+  const panelProps = {
+    id: `${id}-panel`,
+    role: 'tabpanel',
+    'aria-labelledby': `${id}-tab-${active}`,
+    tabIndex: 0,
+    style: { order: -1, outlineOffset: '-4px' },
+  };
+  return { active, tabProps, panelProps };
+}
+
+function BenchmarkComparison({ rows, baselineName, modelName }: {
+  rows: readonly (readonly [string, number, number])[];
+  baselineName: string;
+  modelName: string;
+}) {
+  return <div className="benchmark-bars">
+    <div className="benchmark-legend">
+      <span>{baselineName}</span><span>{modelName}</span>
+    </div>
+    {rows.map(([label, baseline, score], index) => {
+      const difference = score - baseline;
+      const delta = `${difference > 0 ? '+' : ''}${difference.toFixed(1)}`;
+      const animationDelay = `${index * 90}ms`;
+      return <div key={label} className="benchmark-row" role="img"
+        aria-label={`${label}，${baselineName} ${baseline.toFixed(1)} 分，${modelName} ${score.toFixed(1)} 分，差值 ${delta} 分`}>
+        <span>{label}</span>
+        <div className="benchmark-track">
+          <i style={{ width: `${baseline}%`, animationDelay }} />
+          <b style={{ width: `${score}%`, animationDelay }} />
+        </div>
+        <div className="benchmark-values">
+          <span>{baseline.toFixed(1)}</span>
+          <PiArrowRightBold aria-hidden="true" />
+          <strong>{score.toFixed(1)}</strong>
+          <span className="benchmark-delta">{delta} 分</span>
+        </div>
+      </div>;
+    })}
+  </div>;
+}
+
 function TinyR1Showcase({ project }: { project: FeaturedProject }) {
-  const [activeMode, setActiveMode] = useState(0);
+  const { active: activeMode, tabProps, panelProps } = useShowcaseTabs();
   const mode = tinyModes[activeMode];
   return <section className="project-showcase tiny-showcase" id="project-showcase">
     <header className="project-editorial-header">
@@ -143,16 +220,16 @@ function TinyR1Showcase({ project }: { project: FeaturedProject }) {
     </header>
 
     <div className="tiny-control-lab" data-motion>
-      <div className={`tiny-console tone-${mode.tone}`} key={mode.key}>
+      <nav aria-label="选择专家分支" role="tablist" aria-orientation="vertical">
+        <small className="switch-hint" aria-hidden="true">HOVER TO SWITCH · 悬停切换</small>
+        {tinyModes.map((item, index) => <button key={item.key} {...tabProps(index)}><span>0{index + 1}</span>{item.label}</button>)}
+      </nav>
+      <div className={`tiny-console tone-${mode.tone}`} key={mode.key} {...panelProps}>
         <div className="console-bar"><span>BRANCH INSPECTOR</span><i /><i /><i /></div>
         <code>{mode.token}</code>
         <p>{mode.prompt}</p>
         <div className="console-result"><PiCheckCircle aria-hidden="true" /><span>EVALUATION TARGET</span><strong>{mode.result}</strong></div>
       </div>
-      <nav aria-label="选择专家分支" role="tablist">
-        <small className="switch-hint">HOVER TO SWITCH · 悬停切换</small>
-        {tinyModes.map((item, index) => <button key={item.key} role="tab" aria-selected={activeMode === index} onMouseEnter={() => setActiveMode(index)} onFocus={() => setActiveMode(index)} onClick={() => setActiveMode(index)}><span>0{index + 1}</span>{item.label}</button>)}
-      </nav>
     </div>
 
     <div className="tiny-training-map" data-motion>
@@ -163,10 +240,8 @@ function TinyR1Showcase({ project }: { project: FeaturedProject }) {
     </div>
 
     <section className="tiny-results" data-motion>
-      <div className="tiny-results-copy"><small>02 / MODEL PROFILE</small><h3>提升不是只发生在一张榜单上</h3><p>{project.result}</p><div className="legend"><span>Qwen3-32B</span><span>TinyR1-32B</span></div></div>
-      <div className="benchmark-bars">
-        {benchmarkRows.map(([label, baseline, score]) => <div className="benchmark-row" key={label}><span>{label}</span><div><i style={{ width: `${baseline}%` }} /><b style={{ width: `${score}%` }} /></div><strong>{score}</strong></div>)}
-      </div>
+      <div className="tiny-results-copy"><small>02 / MODEL PROFILE</small><h3>提升不是只发生在一张榜单上</h3><p>{project.result}</p></div>
+      <BenchmarkComparison rows={benchmarkRows} baselineName="Qwen3-32B" modelName="TinyR1-32B" />
     </section>
 
     <section className="tiny-role" data-motion>
@@ -177,7 +252,7 @@ function TinyR1Showcase({ project }: { project: FeaturedProject }) {
 }
 
 function SafetyShowcase({ project }: { project: FeaturedProject }) {
-  const [activeMode, setActiveMode] = useState(0);
+  const { active: activeMode, tabProps, panelProps } = useShowcaseTabs();
   const mode = safetyModes[activeMode];
   const ModeIcon = mode.icon;
   return <section className="project-showcase safety-showcase" id="project-showcase">
@@ -187,7 +262,11 @@ function SafetyShowcase({ project }: { project: FeaturedProject }) {
     </header>
 
     <section className="safety-switchboard" data-motion>
-      <div className="safety-mode-stage" key={mode.key}>
+      <div className="safety-mode-nav" role="tablist" aria-label="选择安全行为" aria-orientation="vertical">
+        <small className="switch-hint" aria-hidden="true">HOVER TO SWITCH · 悬停切换</small>
+        {safetyModes.map((item, index) => <button key={item.key} {...tabProps(index)}><span>0{index + 1}</span><strong>{item.label}</strong></button>)}
+      </div>
+      <div className="safety-mode-stage" key={mode.key} {...panelProps}>
         <div className="safety-token"><small>CONTROL SIGNAL</small><code>{mode.token}</code></div>
         <div className="safety-mode-copy"><ModeIcon aria-hidden="true" /><small>BEHAVIOR ACTIVE</small><h3>{mode.label}</h3><p>{mode.intent}</p></div>
         <div className="safety-output">
@@ -195,10 +274,6 @@ function SafetyShowcase({ project }: { project: FeaturedProject }) {
           <div className="safety-example-prompt"><small>USER</small><p>{mode.exampleInput}</p></div>
           <div className="safety-example-response"><small>MODEL</small><p>{mode.exampleOutput}</p></div>
         </div>
-      </div>
-      <div className="safety-mode-nav" role="tablist" aria-label="选择安全行为">
-        <small className="switch-hint">HOVER TO SWITCH · 悬停切换</small>
-        {safetyModes.map((item, index) => <button role="tab" aria-selected={activeMode === index} key={item.key} onMouseEnter={() => setActiveMode(index)} onFocus={() => setActiveMode(index)} onClick={() => setActiveMode(index)}><span>0{index + 1}</span><strong>{item.label}</strong></button>)}
       </div>
     </section>
 
@@ -225,8 +300,8 @@ function SafetyShowcase({ project }: { project: FeaturedProject }) {
     </section>
 
     <section className="safety-results" data-motion>
-      <div className="safety-result-number"><small>13 BENCHMARKS · AVG</small><strong>97.7</strong><span>Constructive Safety</span></div>
-      <div className="safety-bars"><header><span>Qwen3-8B</span><span>TinyR1-Safety-8B</span></header>{safetyBenchmarkRows.map(([label, baseline, score]) => <div className="safety-bar-row" key={label}><span>{label}</span><div><i style={{ width: `${baseline}%` }} /><b style={{ width: `${score}%` }} /></div><strong>{score}</strong></div>)}</div>
+      <div className="safety-result-number"><small>13 BENCHMARKS · AVG</small><strong>{safetyBenchmarkRows[0][2]}</strong><span>Constructive Safety</span></div>
+      <BenchmarkComparison rows={safetyBenchmarkRows} baselineName="Qwen3-8B" modelName="TinyR1-Safety-8B" />
     </section>
 
     <section className="safety-role" data-motion>
@@ -237,7 +312,7 @@ function SafetyShowcase({ project }: { project: FeaturedProject }) {
 }
 
 function HarnessShowcase({ project }: { project: FeaturedProject }) {
-  const [activeCategory, setActiveCategory] = useState(0);
+  const { active: activeCategory, tabProps, panelProps } = useShowcaseTabs();
   const category = harnessCategories[activeCategory];
   return <section className="project-showcase harness-showcase" id="project-showcase">
     <header className="harness-manifesto" data-motion>
@@ -247,7 +322,13 @@ function HarnessShowcase({ project }: { project: FeaturedProject }) {
     </header>
 
     <section className="harness-browser" data-motion>
-      <div className="trace-inspector" key={category.key}>
+      <div className="harness-categories">
+        <header><span>106 TASKS</span><strong>选择一个真实工作域</strong><small className="switch-hint" aria-hidden="true">HOVER TO SWITCH · 悬停切换</small></header>
+        <div role="tablist" aria-label="选择一个真实工作域" aria-orientation="vertical">
+          {harnessCategories.map((item, index) => <button key={item.key} {...tabProps(index)} className={activeCategory === index ? 'active' : ''}><span>{String(index + 1).padStart(2, '0')}</span><strong>{item.label}</strong><b>{item.count}</b></button>)}
+        </div>
+      </div>
+      <div className="trace-inspector" key={category.key} {...panelProps}>
         <div className="inspector-bar"><span>TRACE INSPECTOR</span><b>{category.count} TASKS</b></div>
         <h3>{category.label}</h3><p>{category.pressure}</p>
         <div className="execution-trace">
@@ -256,10 +337,6 @@ function HarnessShowcase({ project }: { project: FeaturedProject }) {
           <article className="trace-alert"><PiGauge aria-hidden="true" /><small>03 · FAILURE SIGNAL</small><strong>{category.event}</strong></article>
           <article><PiCheckCircle aria-hidden="true" /><small>04 · ORACLE</small><strong>检查产物，而不只读最终回答</strong></article>
         </div>
-      </div>
-      <div className="harness-categories">
-        <header><span>106 TASKS</span><strong>选择一个真实工作域</strong><small className="switch-hint">HOVER TO SWITCH · 悬停切换</small></header>
-        {harnessCategories.map((item, index) => <button key={item.key} className={activeCategory === index ? 'active' : ''} onMouseEnter={() => setActiveCategory(index)} onFocus={() => setActiveCategory(index)} onClick={() => setActiveCategory(index)}><span>{String(index + 1).padStart(2, '0')}</span><strong>{item.label}</strong><b>{item.count}</b></button>)}
       </div>
     </section>
 
@@ -318,7 +395,7 @@ function NL2RepoShowcase({ project }: { project: FeaturedProject }) {
 }
 
 function SelfDevelopingShowcase({ project }: { project: FeaturedProject }) {
-  const [activeStage, setActiveStage] = useState(1);
+  const { active: activeStage, tabProps, panelProps } = useShowcaseTabs(1);
   const stage = selfDevelopingStages[activeStage];
   const StageIcon = stage.icon;
 
@@ -330,7 +407,11 @@ function SelfDevelopingShowcase({ project }: { project: FeaturedProject }) {
     </header>
 
     <section className="self-loop-lab" data-motion>
-      <div className="self-stage-panel" key={stage.key}>
+      <nav className="self-stage-nav" role="tablist" aria-label="选择自我改进环节" aria-orientation="vertical">
+        <small className="switch-hint" aria-hidden="true">HOVER TO SWITCH · 悬停切换</small>
+        {selfDevelopingStages.map((item, index) => <button key={item.key} {...tabProps(index)}><span>{item.index}</span><strong>{item.label}</strong><small>{item.code}</small></button>)}
+      </nav>
+      <div className="self-stage-panel" key={stage.key} {...panelProps}>
         <header><span>{stage.index} / {stage.code}</span><StageIcon aria-hidden="true" /></header>
         <h3>{stage.question}</h3>
         <div className="self-stage-flow">
@@ -340,10 +421,6 @@ function SelfDevelopingShowcase({ project }: { project: FeaturedProject }) {
         </div>
         <div className="self-stage-gate"><PiCheckCircle aria-hidden="true" /><span>RETENTION GATE</span><strong>只有隐藏评测确认的增益，才进入下一轮。</strong></div>
       </div>
-      <nav className="self-stage-nav" role="tablist" aria-label="选择自我改进环节">
-        <small className="switch-hint">HOVER TO SWITCH · 悬停切换</small>
-        {selfDevelopingStages.map((item, index) => <button key={item.key} role="tab" aria-selected={activeStage === index} onMouseEnter={() => setActiveStage(index)} onFocus={() => setActiveStage(index)} onClick={() => setActiveStage(index)}><span>{item.index}</span><strong>{item.label}</strong><small>{item.code}</small></button>)}
-      </nav>
     </section>
 
     <section className="self-loop-map" data-motion>

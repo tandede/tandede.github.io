@@ -943,7 +943,11 @@ type ContributionContent = {
   priorRelease?: OpenSourceRelease;
 };
 
-function contributionLinkLabel(href: string) {
+export function contributionTitle(kind: OpenSourceVisualization) {
+  return presentation[kind].title;
+}
+
+export function contributionLinkLabel(href: string) {
   const match = href.match(/\/(pull|issues)\/(\d+)/);
   if (!match) return '查看贡献原文';
   return `${match[1] === 'pull' ? 'PR' : 'Issue'} #${match[2]}`;
@@ -975,7 +979,8 @@ function ContributionCase({ contribution, index, showSource }: { contribution: C
 export default function OpenSourceContribution({ project }: { project: OpenSourceProject }) {
   const primary: ContributionContent = {
     id: 'latest',
-    title: presentation[project.visualization].title,
+    title: contributionTitle(project.visualization),
+    mergedAt: project.mergedAt,
     prHref: project.prHref,
     integratedVia: project.integratedVia,
     problem: project.problem,
@@ -991,8 +996,8 @@ export default function OpenSourceContribution({ project }: { project: OpenSourc
 
   return <>
     {hasArchive && <nav className="contribution-ledger" aria-label={`${project.name} 贡献档案`}>
-      <header><small>CONTRIBUTION ARCHIVE</small><strong>{contributions.length} 项技术贡献</strong><p>同一仓库持续追加，最新修复置顶，既有贡献完整保留。</p></header>
-      <div>{contributions.map((contribution, index) => <a href={index === 0 ? '#contribution' : `#contribution-${contribution.id}`} key={contribution.id}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{index === 0 ? '最新贡献' : contribution.mergedAt}</small><strong>{contribution.title}</strong></div></a>)}</div>
+      <header><small>CONTRIBUTION ARCHIVE</small><strong>{contributions.length} 项技术贡献</strong><p>选择标题，直接查看问题、修复过程和验证结果。</p></header>
+      <div>{contributions.map((contribution, index) => <a href={index === 0 ? '#contribution' : `#contribution-${contribution.id}`} key={contribution.id}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{[contributionLinkLabel(contribution.prHref), contribution.mergedAt, index === 0 && '最新'].filter(Boolean).join(' · ')}</small><strong>{contribution.title}</strong></div></a>)}</div>
     </nav>}
     {contributions.map((contribution, index) => <ContributionCase contribution={contribution} index={index} showSource={hasArchive} key={contribution.id} />)}
   </>;

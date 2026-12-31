@@ -13,6 +13,40 @@ export default function InteractionLayer() {
     const motionItems = Array.from(document.querySelectorAll<HTMLElement>('[data-motion]'));
     const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'));
     const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.top-nav a[href^="#"], .side-nav-panel a[href^="#"]'));
+    // Main anchors wrap their disclosure. Card anchors can be inside two closed disclosures.
+    const expandSection = (hash: string) => {
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      const section = target.closest('main section[id]');
+      const fold = section?.querySelector<HTMLDetailsElement>('details.section-fold');
+      const subsection = target.closest<HTMLDetailsElement>('details.opensource-subsection');
+      const closed = [fold, subsection].filter(node => node && !node.open);
+      if (!closed.length) return;
+      closed.forEach(node => node?.setAttribute('open', ''));
+
+      // The native scroll may stop early while the section is still growing.
+      if (target !== section) {
+        window.requestAnimationFrame(async () => {
+          const ancestors = [section, fold, subsection?.querySelector('.opensource-subsection-content')];
+          const animations = ancestors.flatMap(node => node?.getAnimations() ?? []);
+          await Promise.allSettled(animations.map(animation => animation.finished));
+          if (target.isConnected && window.location.hash === hash && target.getClientRects().length) {
+            target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        });
+      }
+    };
+    const handleAnchor = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link) expandSection(link.hash);
+    };
+    const handleHash = () => expandSection(window.location.hash);
+    if (navLinks.length) {
+      handleHash();
+      document.addEventListener('click', handleAnchor);
+      window.addEventListener('hashchange', handleHash);
+    }
     const detailPage = document.querySelector<HTMLElement>('.detail-page');
     if (detailPage) {
       const detailAccent = window.getComputedStyle(detailPage).getPropertyValue('--detail-accent').trim();
@@ -77,6 +111,7 @@ export default function InteractionLayer() {
       sections.forEach((section) => {
         if (section.getBoundingClientRect().top <= 150) activeId = section.id;
       });
+      if (scrollable > 0 && window.scrollY >= scrollable - 1) activeId = sections.at(-1)?.id ?? activeId;
 
       navLinks.forEach((link) => {
         const active = link.getAttribute('href') === `#${activeId}`;
@@ -95,6 +130,8 @@ export default function InteractionLayer() {
       window.removeEventListener('pointermove', updatePagePointer);
       window.removeEventListener('blur', clearActiveGlow);
       window.removeEventListener('scroll', updateScroll);
+      document.removeEventListener('click', handleAnchor);
+      window.removeEventListener('hashchange', handleHash);
       document.documentElement.classList.remove('is-at-top');
       document.documentElement.style.removeProperty('--hero-shift');
       document.documentElement.style.removeProperty('--progress-color');

@@ -1,8 +1,19 @@
-export const githubStarsCacheDuration = 24 * 60 * 60 * 1000;
+import snapshot from './github-stars.json' with { type: 'json' };
 
-// Bump this value when a manual, immediate Star refresh is requested.
-const githubStarsCacheVersion = '2026-08-24-1';
+const stars: Readonly<Record<string, number>> = snapshot.stars;
+export const githubStarsUpdatedAt = snapshot.updatedAt;
 
-export function getGitHubStarsCacheKey(repository: string) {
-  return `github-stars:${githubStarsCacheVersion}:${repository}`;
+export function getGitHubStars(href: string): number | undefined {
+  const repository = new URL(href).pathname.replace(/^\/|\/$/g, '').toLowerCase();
+  return stars[repository];
+}
+
+export function sortByGitHubStars<T extends { href: string }>(items: readonly T[]): T[] {
+  return [...items].sort((left, right) => (getGitHubStars(right.href) ?? -1) - (getGitHubStars(left.href) ?? -1));
+}
+
+export function formatStars(value: number) {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1)}m`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(value >= 100_000 ? 0 : 1)}k`;
+  return value.toLocaleString('en-US');
 }
