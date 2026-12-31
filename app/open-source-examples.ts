@@ -2,6 +2,78 @@ type ExampleRow = [string, string, string];
 type ContributionExample = { caption: string; headers: ExampleRow; rows: ExampleRow[] };
 
 export const contributionExamples = {
+  'terminal-board-masks': {
+    caption: '从开局到退出，什么时候可以提交整数动作？',
+    headers: ['玩家状态', '动作掩码', '下一步'],
+    rows: [
+      ['轮到己方', '标记空位', '选择合法动作'],
+      ['轮到对方', '全部为 0', '等待轮次'],
+      ['终局轮到己方', '全部为 0', 'step(None)'],
+    ],
+  },
+  'grayscale-clip-after-weighting': {
+    caption: '灰度转换如何处理负数、过亮像素和单个越界通道？',
+    headers: ['RGB', '加权灰度', '输出灰度'],
+    rows: [
+      ['(−1, −1, −1)', '−1', '0'],
+      ['(256, 256, 256)', '256', '255'],
+      ['(300, 0, 0)', '89.7', '89'],
+    ],
+  },
+  'rps-reset-seed': {
+    caption: '连续重置如何影响已经缓存的动作空间？',
+    headers: ['调用', '对象', '采样结果'],
+    rows: [
+      ['首次无种子', '按需创建', '可直接采样'],
+      ['重复传入 42', '继续复用', '重放原序列'],
+      ['改为 0', '继续复用', '匹配种子 0'],
+    ],
+  },
+  'aec-last-fields': {
+    caption: '两种结束方式在当前玩家的观测中如何区分？',
+    headers: ['场景', '终止', '截断'],
+    rows: [
+      ['正常行动', 'False', 'False'],
+      ['达到时间上限', 'False', 'True'],
+      ['四子棋获胜', 'True', 'False'],
+    ],
+  },
+  'wrapper-exception-list': {
+    caption: '如何确认这次调整修复了文档结构？',
+    headers: ['检查项', '调整前', '调整后'],
+    rows: [
+      ['引导句之后', '紧接首项', '空一行'],
+      ['列表项数', '2', '3'],
+      ['缩进检查', '出现警告', '通过'],
+    ],
+  },
+  'gnc-optimizer-guard': {
+    caption: '传入不同类型的优化器时，日志入口如何处理参数？',
+    headers: ['优化器', '传入参数', '日志入口'],
+    rows: [
+      ['两种 GNC', '省略参数', '提前报错'],
+      ['两种 GNC', '显式 GNC 参数', '同样提前报错'],
+      ['普通 GN、LM、Dogleg', '常规参数', '保留日志回调'],
+    ],
+  },
+  'bert-clipping-config': {
+    caption: '同一阈值放在不同位置，对初始化和更新有什么影响？',
+    headers: ['阈值位置', '初始化', '更新前范数'],
+    rows: [
+      ['Adam 参数', '失败', '未运行'],
+      ['配置顶层', '通过', '约 1'],
+      ['不设上限', '通过', '5'],
+    ],
+  },
+  'time-limit-bootstrap': {
+    caption: '假设回合已结束，即时奖励为 1，下一状态的折扣价值为 9。',
+    headers: ['截断标志', '原目标值', '修正后'],
+    rows: [
+      ['缺失', '1', '1'],
+      ['False', '10', '1'],
+      ['True', '10', '10'],
+    ],
+  },
   'vector-buffer-neighbors': {
     caption: '两个槽位的 done 都为假，为什么导航仍停在原处？',
     headers: ['槽位', '环境内位置', '导航结果'],

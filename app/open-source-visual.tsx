@@ -9,6 +9,9 @@ function Arrow() {
 type ExampleKind = keyof typeof contributionExamples;
 
 const exampleSteps: Partial<Record<ExampleKind, [string, string, string]>> = {
+  'time-limit-bootstrap': ['done = True', '截断标志为 False', '目标值 = 即时奖励'],
+  'grayscale-clip-after-weighting': ['RGB (300, 0, 0)', '0.299 × 300 = 89.7', '裁剪并转为整数 89'],
+  'rps-reset-seed': ['缓存 Discrete(3)', 'reset(seed=0)', '原空间重置随机序列'],
   'pointcloud-output-status': ['打开文件', '逐点写入', '关闭并复查'],
   'rl-unplugged-shard-publish': ['临时文件', '检查状态和长度', '原子替换'],
   'gps-fractional-degrees': ['12.125°', '0.125 × 60 = 7.5′', '0.5 × 60 = 30″'],
@@ -27,6 +30,66 @@ function ExampleDiagram({ kind }: { kind: ExampleKind }) {
       <span>{steps[0]}</span><PiArrowRightBold aria-hidden="true" />
       <span>{steps[1]}</span><PiArrowRightBold aria-hidden="true" /><strong>{steps[2]}</strong>
     </div>
+  );
+
+  if (kind === 'terminal-board-masks') return (
+    <figure className="example-terminal">
+      <div>
+        <strong>四子棋</strong>
+        <svg viewBox="0 0 154 132" role="img" aria-label="首列从底部连成四子获胜，第二列有三子，七列均未满。">
+          <rect width="154" height="132" rx="9" fill="#dbe7fa" />
+          {Array.from({ length: 42 }, (_, i) => {
+            const col = i % 7;
+            const row = Math.floor(i / 7);
+            const fill = col === 0 && row >= 2 ? '#c03938' : col === 1 && row >= 3 ? '#efab27' : 'white';
+            return <circle key={i} cx={11 + col * 22} cy={11 + row * 22} r="8" fill={fill} />;
+          })}
+          <path d="M11 53V123" stroke="#782124" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+        <span>可选列数 7 → 0</span>
+      </div>
+      <div>
+        <strong>井字棋</strong>
+        <svg viewBox="0 0 154 132" role="img" aria-label="先手在左列 0、1、2 连成三子获胜，后手落在中列 3、4，仍有四个空格。">
+          <path d="M55 0V132M99 0V132M11 44H143M11 88H143" stroke="#a7b9d3" strokeWidth="2" />
+          {[22, 66, 110].map(y => (
+            <path key={y} transform={`translate(33 ${y})`} d="M-11 -11L11 11M-11 11L11 -11" stroke="#c03938" strokeWidth="5" strokeLinecap="round" />
+          ))}
+          {[22, 66].map(y => <circle key={y} cx="77" cy={y} r="12" fill="none" stroke="#3364a7" strokeWidth="5" />)}
+          <path d="M33 4V128" stroke="#782124" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+        <span>可选格数 4 → 0</span>
+      </div>
+      <figcaption>胜负已定，双方动作掩码全为 0，依次执行 <code>step(None)</code>。</figcaption>
+    </figure>
+  );
+
+  if (kind === 'gnc-optimizer-guard') return (
+    <figure className="example-gnc">
+      <div className="example-steps">
+        <span>Gauss-Newton、LM、Dogleg</span><PiArrowRightBold aria-hidden="true" />
+        <span>optimize_using</span><PiArrowRightBold aria-hidden="true" />
+        <strong>逐次记录误差</strong>
+      </div>
+      <div className="example-steps">
+        <span>GNC 版 GN、LM</span><PiArrowRightBold aria-hidden="true" />
+        <span>用 GNC 参数直接构造</span><PiArrowRightBold aria-hidden="true" />
+        <strong>optimize()</strong>
+      </div>
+      <figcaption>GNC 缺少日志回调所需的 <code>error()</code>，传入 <code>optimize_using</code> 会立即抛出 <code>TypeError</code>。</figcaption>
+    </figure>
+  );
+
+  if (kind === 'bert-clipping-config') return (
+    <figure className="example-clipping">
+      <figcaption>CPU 线性层实验 · 优化器更新前的梯度范数</figcaption>
+      {[{ label: '未裁剪', norm: 5 }, { label: '裁剪上限 1.0', norm: 0.9999998 }].map(({ label, norm }) => (
+        <div key={label}>
+          <span>{label}</span><strong>{norm}</strong>
+          <div aria-hidden="true"><i style={{ width: `${norm / 5 * 100}%` }} /></div>
+        </div>
+      ))}
+    </figure>
   );
 
   if (kind === 'fedavg-example-weights') return (

@@ -18,6 +18,46 @@ function technicalCase(eyebrow: string, title: string, lead: string, headings: [
 }
 
 const presentation: Record<OpenSourceProject['visualization'], Presentation> = {
+  'terminal-board-masks': technicalCase(
+    'CONNECT FOUR · TIC-TAC-TOE', '棋局结束时清空双方的动作掩码',
+    '四子棋只要七步就能分出胜负，此时七列都没填满。策略如果只看空位，就会在对局结束后继续落子。',
+    ['照着掩码选出的动作却被拒绝', '棋盘空位和行动资格要分开判断', '先把掩码清零，再为活跃玩家填入动作', '从胜负判定一直检查到双方退出'],
+  ),
+  'grayscale-clip-after-weighting': technicalCase(
+    'COLOR REDUCTION · UINT8', '先计算灰度，再把像素与观测边界限制在同一区间',
+    '一个 RGB 值为 (300, 0, 0) 的像素，灰度只有 89。过早截断通道会改掉这个本来就在有效范围内的结果。',
+    ['合法像素落到空间之外', '越界转型不能代替范围检查', '像素和边界共用一次转换', '分别检查灰度加权和单通道提取'],
+  ),
+  'rps-reset-seed': technicalCase(
+    'AEC · PARALLEL API', '让石头剪刀布示例在重置时同步动作空间的随机种子',
+    '训练脚本可以一直持有同一个动作空间。再次传入相同的种子时，这个对象也应当从头生成相同的出招序列。',
+    ['第一次不传种子就无法采样', '缓存对象只在首次访问时构造', '对原有空间逐个设置种子', '检查对象身份和十次连续采样'],
+  ),
+  'aec-last-fields': technicalCase(
+    'AEC · BASIC USAGE', '在 AEC 入门示例中分清终止和截断',
+    '一局比赛因获胜而结束，与时间用完后停止，控制循环看到的是两个不同的信号。',
+    ['四个变量无法接住五项返回值', '单个玩家结束不等于全局结束', '分别读取两种状态并在重置时设种', '用限时对局和自然获胜逐项核对'],
+  ),
+  'wrapper-exception-list': technicalCase(
+    'SPHINX · AUTODOC', '补齐调用顺序检查器文档中的首条异常说明',
+    '包装器列出了三种错误用法，生成的 API 页面却只把后两条识别为列表项。',
+    ['首项并入上一段', '列表开头缺少空行', '只改文档字符串的段落边界', '核对最终 HTML 中的列表项'],
+  ),
+  'gnc-optimizer-guard': technicalCase(
+    'GTSAM · PYTHON OPTIMIZERS', '在迭代日志入口识别不兼容的 GNC 优化器',
+    '同样使用高斯牛顿法或 LM，鲁棒优化器的参数和误差接口却不同。日志工具要在组装参数前分清这两条调用路径。',
+    ['传入正确参数仍然构造失败', '参数类型和日志回调都有差异', '在改动调用参数前给出明确提示', '交叉检查两种优化器和两种传参方式'],
+  ),
+  'bert-clipping-config': technicalCase(
+    'BERT · GRADIENT CLIPPING', '把 BERT 教程的梯度裁剪阈值交给训练引擎',
+    '同样是把梯度范数限制在 1.0，写在 Adam 参数里会阻止初始化，交给训练引擎才能在权重更新前生效。',
+    ['示例配置在第一步训练前就失败', '按更新顺序确定谁负责裁剪', '把阈值移到 JSON 顶层', '在优化器更新前实测梯度范数'],
+  ),
+  'time-limit-bootstrap': technicalCase(
+    'TIME LIMITS · VALUE TARGETS', '按截断标志的值判断是否保留下一状态价值',
+    '旧版 Gym 用 done 表示回合结束。要计算价值目标，还得区分任务自然结束和外部时间用尽。',
+    ['自然终止后仍计入未来回报', '标志存在也可能取值为假', '读取布尔值并为缺失字段设默认值', '用三条轨迹和六组标志验证分支'],
+  ),
   'vector-buffer-neighbors': technicalCase(
     'REPLAY BUFFER · VECTOR ENVIRONMENTS', '用真实写入的转移展示向量回放缓冲区边界',
     '即使两个相邻槽位都没有结束回合，下一步也未必能从一个槽位走到另一个。',

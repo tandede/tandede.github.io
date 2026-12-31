@@ -61,9 +61,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '明确写出 online=True 的开启方式，核对全部 21 个关键字参数，并验证默认和显式开启时保存的开关值。',
   },
   pettingzoo: {
-    problem: '石头剪刀布有三动作和五动作两种模式。只看默认对局，无法判断另外两种手势在双方出招和历史记录中是否显示正确。',
-    reasoning: '双方当前动作与历史记录共用五张贴图。替换素材时要保留原有尺寸和动作映射，尤其要区分编号 3 的 Spock 与编号 4 的蜥蜴。',
-    solution: '接入五张原尺寸贴图，重录十五轮演示。枚举双方的 34 组出招组合，在三种画面高度下逐帧检查，共核对 102 帧。',
+    problem: '四子棋和井字棋分出胜负后，动作掩码仍把空位标成可选。策略照着掩码落子，环境却在下一步抛出异常。',
+    reasoning: '终局后，当前玩家还要接收最后一次观测并退出。只判断是否轮到它、棋盘有没有空位，无法判断它能否继续行动。',
+    solution: '先将掩码清零，只为仍可行动的当前玩家填入合法动作。两种棋局都检查到双方依次退出，103 项专项测试通过。',
   },
   datasets: {
     problem: '多跳 fsspec URL 会逐段准备协议参数，旧函数却只返回最后一跳的局部配置；`zip::https` 路径仍然完整，zip 读取模式、凭据等前序参数却被静默丢弃。',
@@ -81,9 +81,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '修正 DARKEN、LIGHTEN 的 Alpha 权重，为 MULTIPLY、OVERLAY 补回非重叠贡献并修复操作数；16 组参数化回归同时验证 RGB 与 Mask。',
   },
   gymnasium: {
-    problem: '给 CartPole 的观测加噪声，或在向量环境里平移再缩放后，示例仍使用原来的空间。第一次重置就可能无法通过包含检查。',
-    reasoning: '噪声会提升浮点精度并抬高上界。线性变换则改变两个端点，单环境的上下界要先更新，才能正确构造整个批次的空间。',
-    solution: '为噪声声明双精度和新上界，把向量变换同时作用于单环境的两个端点。补充整批与逐项检查，相关的 28 项测试通过。',
+    problem: '旧版 Gym 的回合结束时，截断标志即便明确写成 False，教程仍把下一状态的折扣价值加到奖励上，造成终止步的目标值偏差。',
+    reasoning: '回合结束可能源于任务自然终止，也可能因为时间用完。字段存在只说明记录了标志，取值才能说明是否发生截断。',
+    solution: '在旧接口示例中读取截断标志，缺失时按 False 处理。三个 CartPole 回合和六组标志全部得到预期的价值目标。',
   },
   keras: {
     problem: 'HDF5 元数据生成直接引用活跃模型的 compile config，再 `pop("optimizer")`；一次 `.h5` 保存后优化器配置便从模型中消失，后续 `.keras` 恢复可能从 Adam 静默退回 RMSprop。',
@@ -171,9 +171,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '将空数据库送入顺序处理路径，覆盖内积、L2 与三类 handler，保证所有槽位写出中性距离和 −1。测试预填非哨兵数据并强制越过原 BLAS 阈值，确认输出不再残留。',
   },
   gtsam: {
-    problem: '固定时窗平滑示例的源码已经进入稳定版，原说明仍留在实验版目录。读者按稳定版的二维定位索引找不到对应代码。',
-    reasoning: '示例使用两路里程计比较批量与增量平滑器。目录要同时反映源码的位置和它演示的二维位姿估计任务。',
-    solution: '把条目移入稳定版的二维位姿 SLAM 章节并直达源码。两种渲染器均确认入口唯一，三条相对链接都指向现有文件。',
+    problem: '使用 Python 的迭代日志工具时，GNC 优化器会收到一组多余的普通参数。即使传入正确的专用参数，构造仍会失败。',
+    reasoning: '两种 GNC 优化器有各自的参数类型，也缺少日志回调读取误差的接口。仅替换参数类型仍会在记录误差时失败。',
+    solution: '在组装参数前识别两种 GNC 类，提示直接调用优化方法。回归覆盖四种传参组合，普通优化器的日志回调继续工作。',
   },
   'jolt-physics': {
     problem: '旋转角度持续累加时，快速三角函数可能返回越界结果。大角度实测中正弦值低于 −1，继续增大输入还会出现无穷值。',
@@ -211,9 +211,9 @@ export const openSourceCardSummaries: Record<string, OpenSourceCardSummary> = {
     solution: '新增类型化扫描器并显式分发六种 5.x 深度，未知格式直接拒绝；参数化回归同时锁定有限值、越界值、非有限值与错误坐标。',
   },
   deepspeed: {
-    problem: '检查点转换器接受了 6144 字节的块长。它虽然是正数，却只相当于一个半基础块，使用普通读写时还可能掩盖配置错误。',
-    reasoning: '不同 ZeRO 转换路径和工作进程共用配置函数。在选择读写后端前检查整除关系，才能保证各个入口对同一参数处理一致。',
-    solution: '显式块长必须是 4096 的整数倍。无效值在创建输出前就被拒绝，使用默认值或 12288 时，12 项状态逐字节一致。',
+    problem: 'BERT 预训练教程把梯度范数上限写进了 Adam 参数。读取配置时出现警告，构建优化器时直接报错，训练无法开始。',
+    reasoning: '模型要在梯度累积完成后、优化器更新权重前统一裁剪梯度。阈值应交给控制这一过程的训练引擎。',
+    solution: '把阈值 1.0 移到配置顶层。用 CPU 线性层做单步对照，在 AdamW 更新前测得梯度范数从 5 降至约 1。',
   },
   'openai-agents-sdk': {
     problem: '同名 Agent、Tool 与 MCP Server 以显示名作为键，Graphviz 会合并不同实体并制造伪自环。复杂工作流的节点、边和层级因此被错误折叠，图示不再可信。',
