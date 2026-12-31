@@ -180,36 +180,6 @@ function SocialLinks() {
 
 const projectByPaper = new Map(featuredProjects.map(project => [project.paperHref, project]));
 
-function ContributionOverview() {
-  const months = new Map<string, number>();
-  for (const { entries } of repositories) {
-    for (const { date } of entries) {
-      if (!date) continue;
-      const month = date.slice(0, 7);
-      months.set(month, (months.get(month) ?? 0) + 1);
-    }
-  }
-  const recent = [...months].sort(([a], [b]) => a.localeCompare(b)).slice(-6);
-  const peak = Math.max(...recent.map(([, count]) => count));
-
-  return <div className="contribution-overview">
-    <div>
-      <p><strong>{repositories.length}</strong> 个仓库<span>·</span><strong>{contributionCount}</strong> 项贡献</p>
-      <a href="#repositories">直接浏览仓库与贡献记录 <PiArrowDownRightBold aria-hidden="true" /></a>
-    </div>
-    {recent.length > 0 && <figure>
-      <figcaption>每月合入数<span>仅统计已知合入日期的记录</span></figcaption>
-      <ol>{recent.map(([month, count]) => (
-        <li key={month}>
-          <time dateTime={month}>{month.replace('-', '.')}</time>
-          <b>{count}</b>
-          <i aria-hidden="true" style={{ height: `${count / peak * 50}px` }} />
-        </li>
-      ))}</ol>
-    </figure>}
-  </div>;
-}
-
 function SectionHeading({ index, label, english }: { index: string; label: string; english: string }) {
   return <summary className="section-heading" data-reveal><span>{index}</span><div><h2>{label}</h2><small>{english}</small></div><span className="section-toggle"><span className="section-toggle-open">收起</span><span className="section-toggle-closed">展开</span><PiCaretDownBold aria-hidden="true" /></span></summary>;
 }
@@ -320,7 +290,11 @@ export default function Home() {
       <section className="opensource-section" id="opensource"><div className="section-shell"><details className="section-fold" open>
         <SectionHeading index="06" label="开源贡献" english="OPEN SOURCE" />
         <div className="section-fold-content">
-          <ContributionOverview />
+          <div className="contribution-overview">
+            <p><strong>{repositories.length}</strong> 个仓库</p>
+            <p><strong>{contributionCount}</strong> 项贡献</p>
+            <a href="#repositories">浏览仓库<span>与贡献记录</span><PiArrowDownRightBold aria-hidden="true" /></a>
+          </div>
           <details className="opensource-subsection" open>
             <summary className="opensource-category-heading"><div className="opensource-category-title"><span>01</span><div><small>OPEN-SOURCE MEMBERSHIP</small><h3>组织与团队身份</h3></div></div><span className="opensource-category-toggle"><span className="opensource-toggle-open">收起</span><span className="opensource-toggle-closed">展开</span><PiCaretDownBold aria-hidden="true" /></span></summary>
             <div className="opensource-subsection-content"><OpenSourceMemberships /></div>
